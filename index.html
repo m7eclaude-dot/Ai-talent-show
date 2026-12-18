@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Arena — 5 candidates, 3 judges, 1 winner</title>
+<meta name="description" content="Arena is an OpenCode skill that runs 5 independent candidate subagents on the same task, then 3 independent judges score each from 0.00 to 10.00. Highest score wins." />
+<meta property="og:title" content="Arena — 5 candidates, 3 judges, 1 winner" />
+<meta property="og:description" content="Competitive multi-solution skill for OpenCode. Decimal judging, evidence-based ranking, optional real-world design benchmarks." />
+<meta property="og:type" content="website" />
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg-soft: #10141b;
+    --card: #131923;
+    --line: rgba(255, 255, 255, 0.09);
+    --text: #e8edf4;
+    --muted: #93a0b4;
+    --lime: #c8f560;
+    --lime-dim: rgba(200, 245, 96, 0.12);
+    --cyan: #62d8f7;
+    --amber: #ffc857;
+    --radius: 16px;
+    --mono: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--lime); color: #0a0c10; }
+
+  a { color: inherit; text-decoration: none; }
+  .wrap { width: min(1120px, 92vw); margin: 0 auto; }
+
+  /* Backdrop glow */
+  .glow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(600px 300px at 15% -5%, rgba(200, 245, 96, 0.10), transparent 70%),
+      radial-gradient(700px 400px at 90% 10%, rgba(98, 216, 247, 0.08), transparent 70%);
+  }
+  main, header, footer { position: relative; z-index: 1; }
+
+  /* Nav */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    font-size: 0.92rem;
+  }
+  .brand-mark {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: grid; place-items: center;
+    background: var(--lime);
+    color: #0a0c10;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    letter-spacing: 0;
+  }
+  .nav-links { display: flex; gap: 26px; font-size: 0.9rem; color: var(--muted); }
+  .nav-links a:hover { color: var(--text); }
+  @media (max-width: 720px) { .nav-links { display: none; } }
+
+  /* Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 48px;
+    align-items: center;
+    padding: 56px 0 88px;
+  }
+  @media (max-width: 920px) { .hero { grid-template-columns: 1fr; padding: 32px 0 64px; } }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--lime);
+    border: 1px solid rgba(200, 245, 96, 0.28);
+    background: var(--lime-dim);
+    padding: 6px 12px;
+    border-radius: 999px;
+    margin-bottom: 22px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--lime);
+    box-shadow: 0 0 10px var(--lime);
+  }
+  h1 {
+    font-size: clamp(2.4rem, 5.4vw, 4.1rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    margin-bottom: 20px;
+  }
+  h1 .accent { color: var(--lime); }
+  .lead {
+    color: var(--muted);
+    font-size: clamp(1rem, 1.5vw, 1.16rem);
+    max-width: 52ch;
+    margin-bottom: 30px;
+  }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.94rem;
+    border: 1px solid transparent;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: var(--lime); color: #0a0c10; }
+  .btn-primary:hover { background: #d7ff7a; }
+  .btn-ghost { border-color: var(--line); color: var(--text); background: rgba(255, 255, 255, 0.02); }
+  .btn-ghost:hover { border-color: rgba(255, 255, 255, 0.25); }
+
+  /* Scoreboard card */
+  .board {
+    background: linear-gradient(180deg, #141b26, #0e141d);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  }
+  .board-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .live-dot { color: var(--lime); display: inline-flex; align-items: center; gap: 6px; }
+  .live-dot::before {
+    content: "";
+    width: 7px; height: 7px; border-radius: 50%; background: var(--lime);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+
+  .row {
+    display: grid;
+    grid-template-columns: 84px 1fr 74px;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid transparent;
+  }
+  .row.winner { border-color: rgba(200, 245, 96, 0.4); background: rgba(200, 245, 96, 0.07); }
+  .row .name { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); }
+  .row.winner .name { color: var(--text); }
+  .bar-track { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+  .bar-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #5f7a2a, var(--lime));
+    transition: width 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .row.winner .bar-fill { background: linear-gradient(90deg, #86b52c, #e2ff8a); }
+  .score { font-family: var(--mono); font-size: 0.84rem; text-align: right; color: var(--text); }
+  .row.winner .score { color: var(--lime); font-weight: 700; }
+  .board-foot {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+  .crown-tag {
+    font-size: 0.62rem;
+    font-family: var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0a0c10;
+    background: var(--lime);
+    border-radius: 5px;
+    padding: 2px 6px;
+    margin-left: 6px;
+    vertical-align: 1px;
+  }
+
+  /* Stats strip */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    padding: 0 0 84px;
+  }
+  @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat {
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 14px;
+    padding: 20px 18px;
+  }
+  .stat-num {
+    font-family: var(--mono);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 700;
+    color: var(--lime);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .stat-label { color: var(--muted); font-size: 0.86rem; }
+
+  /* Sections */
+  section { padding: 84px 0; border-top: 1px solid var(--line); }
+  .sec-head { margin-bottom: 44px; }
+  .sec-kicker {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--lime);
+    margin-bottom: 12px;
+  }
+  h2 {
+    font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    margin-bottom: 12px;
+  }
+  .sec-sub { color: var(--muted); max-width: 60ch; }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+  .step {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .step:hover { border-color: rgba(200, 245, 96, 0.32); transform: translateY(-2px); }
+  .step-idx {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--lime);
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+  .step h3 { font-size: 1.14rem; margin-bottom: 8px; letter-spacing: -0.01em; }
+  .step p { color: var(--muted); font-size: 0.92rem; }
+  .step code {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    color: var(--cyan);
+    background: rgba(98, 216, 247, 0.08);
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+
+  /* Scale */
+  .scale-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+  @media (max-width: 860px) { .scale-grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px;
+  }
+  .scale-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin: 22px 0 16px;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .scale-seg { padding: 16px 10px; font-family: var(--mono); font-size: 0.74rem; text-align: center; color: #0a0c10; font-weight: 700; }
+  .seg-1 { background: #ff6b6b; }
+  .seg-2 { background: #ff9a57; }
+  .seg-3 { background: #ffc857; }
+  .seg-4 { background: #b6e04a; }
+  .seg-5 { background: var(--lime); }
+  .scale-notes { list-style: none; display: grid; gap: 9px; font-size: 0.88rem; color: var(--muted); }
+  .scale-notes b { color: var(--text); font-family: var(--mono); font-size: 0.82rem; }
+
+  pre {
+    background: #0a0e14;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    line-height: 1.65;
+    color: #c7d3e3;
+  }
+  pre .hl { color: var(--lime); }
+  pre .cy { color: var(--cyan); }
+  pre .mut { color: #6f7f95; }
+
+  /* Reference callout */
+  .callout {
+    border: 1px solid rgba(98, 216, 247, 0.3);
+    background: linear-gradient(135deg, rgba(98, 216, 247, 0.07), rgba(98, 216, 247, 0.015));
+    border-radius: var(--radius);
+    padding: 32px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 700px) { .callout { grid-template-columns: 1fr; } }
+  .callout-icon {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    background: rgba(98, 216, 247, 0.14);
+    color: var(--cyan);
+    display: grid; place-items: center;
+    font-size: 1.25rem;
+    font-family: var(--mono);
+  }
+  .callout h3 { font-size: 1.2rem; margin-bottom: 8px; }
+  .callout p { color: var(--muted); font-size: 0.94rem; max-width: 68ch; }
+  .callout p + p { margin-top: 8px; }
+  .tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    border: 1px solid rgba(98, 216, 247, 0.35);
+    border-radius: 999px;
+    padding: 3px 10px;
+    margin-bottom: 12px;
+  }
+
+  /* Install */
+  .install-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 860px) { .install-grid { grid-template-columns: 1fr; } }
+  .code-block { position: relative; }
+  .code-block .label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .copy {
+    position: absolute;
+    top: 34px; right: 10px;
+    border: 1px solid var(--line);
+    background: #10151d;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    border-radius: 7px;
+    padding: 4px 9px;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .copy:hover { color: var(--lime); border-color: rgba(200, 245, 96, 0.4); }
+  .file-tree {
+    list-style: none;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--muted);
+    display: grid;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .file-tree b { color: var(--text); font-weight: 600; }
+  .file-tree span { color: var(--lime); }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 36px 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+  footer .mono { font-family: var(--mono); font-size: 0.76rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .bar-fill { width: var(--w) !important; }
+  }
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+
+<header class="wrap">
+  <nav class="nav">
+    <a class="brand" href="#top" aria-label="Arena home">
+      <span class="brand-mark">A</span>
+      ARENA
+    </a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#scoring">Scoring</a>
+      <a href="#reference">Design mode</a>
+      <a href="#install">Install</a>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <section class="hero" style="border-top: 0; padding-top: 48px;">
+      <div>
+        <span class="eyebrow">OpenCode skill</span>
+        <h1>Five build. Three judge. <span class="accent">One wins.</span></h1>
+        <p class="lead">
+          Arena runs 5 independent candidate subagents on the same task.
+          Then 3 independent judges score every candidate from
+          <strong>0.00 to 10.00</strong> with two decimals. Highest mean
+          score wins. Built for complex problems and problems with many
+          valid solutions.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#install">Install the skill</a>
+          <a class="btn btn-ghost" href="#how">See the workflow</a>
+        </div>
+      </div>
+
+      <div class="board" aria-label="Example arena scoreboard">
+        <div class="board-head">
+          <span>Arena · run 7f3a</span>
+          <span class="live-dot">3 judges scored</span>
+        </div>
+        <div class="row" data-score="82">
+          <span class="name">cand-01</span>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <span class="score">8.16/10</span>
+        </div>
+        <div class="row winner" data-score="91">
+          <span class="name">cand-02<span class="crown-tag">winner</span></span>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <span class="score">9.12/10</span>
+        </div>
+        <div class="row" data-score="64">
+          <span class="name">cand-03</span>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <span class="score">6.44/10</span>
+        </div>
+        <div class="row" data-score="74">
+          <span class="name">cand-04</span>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <span class="score">7.48/10</span>
+        </div>
+        <div class="row" data-score="46">
+          <span class="name">cand-05</span>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <span class="score">4.64/10</span>
+        </div>
+        <div class="board-foot">
+          <span>Mean of 3 judges · 2 decimals</span>
+          <span>tie-break: median → min</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="stats" aria-label="Arena at a glance">
+      <div class="stat">
+        <div class="stat-num">5</div>
+        <div class="stat-label">Independent candidates, same brief, isolated work</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">3</div>
+        <div class="stat-label">Independent judges, no conferring, evidence required</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">0.00–10.00</div>
+        <div class="stat-label">Decimal scale with two places, e.g. 4.64/10</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">1</div>
+        <div class="stat-label">Winner by highest mean score. Runner-ups not merged</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap" id="how">
+    <div class="sec-head">
+      <div class="sec-kicker">Workflow</div>
+      <h2>One brief. Five attempts. Three verdicts.</h2>
+      <p class="sec-sub">
+        Every phase runs in parallel. Candidates never see each other. Judges
+        never see each other's scores. The tally is deterministic.
+      </p>
+    </div>
+    <div class="steps">
+      <article class="step">
+        <div class="step-idx">PHASE 0</div>
+        <h3>Shared brief + isolation</h3>
+        <p>
+          The main agent turns your request into one brief with constraints,
+          format, and acceptance criteria. Each candidate gets its own output
+          path under <code>.arena/&lt;run-id&gt;/</code>, or its own copy or
+          git worktree when the task edits existing files.
+        </p>
+      </article>
+      <article class="step">
+        <div class="step-idx">PHASE 1</div>
+        <h3>5 candidate subagents</h3>
+        <p>
+          Five <code>arena-worker</code> subagents run in parallel on the same
+          brief. Each solves end-to-end, works only in its own path, and
+          returns a summary, artifact paths, and verification steps.
+        </p>
+      </article>
+      <article class="step">
+        <div class="step-idx">PHASE 2</div>
+        <h3>3 judges score independently</h3>
+        <p>
+          Three <code>arena-judge</code> subagents inspect all five candidates
+          and verify claims by reading files or running checks. Each scores
+          every candidate <code>X.XX/10</code> with per-criterion sub-scores
+          and cited evidence.
+        </p>
+      </article>
+      <article class="step">
+        <div class="step-idx">PHASE 3</div>
+        <h3>Tally and deliver the winner</h3>
+        <p>
+          Mean of the three judge scores per candidate, rounded to two
+          decimals. Ties break by highest median, then highest minimum, then
+          one fresh blind judge. The winner is delivered; runner-ups stay
+          separate unless you ask to merge them.
+        </p>
+      </article>
+    </div>
+  </div>
+
+  <div class="wrap" id="scoring">
+    <div class="sec-head">
+      <div class="sec-kicker">Scoring</div>
+      <h2>Decimal scores, not vibes.</h2>
+      <p class="sec-sub">
+        Judges must use real spread across the scale. No default 7.x, no coarse
+        labels, no integer-only scores.
+      </p>
+    </div>
+    <div class="scale-grid">
+      <div class="panel">
+        <div class="scale-bar" aria-label="Score scale from 0 to 10">
+          <div class="scale-seg seg-1">0–2.99</div>
+          <div class="scale-seg seg-2">3–4.99</div>
+          <div class="scale-seg seg-3">5–6.99</div>
+          <div class="scale-seg seg-4">7–8.99</div>
+          <div class="scale-seg seg-5">9–10</div>
+        </div>
+        <ul class="scale-notes">
+          <li><b>9.00–10.00</b> exceptional, ships as-is</li>
+          <li><b>7.00–8.99</b> strong, small gaps</li>
+          <li><b>5.00–6.99</b> acceptable, notable gaps</li>
+          <li><b>3.00–4.99</b> weak, misses parts of brief</li>
+          <li><b>0.00–2.99</b> broken or fails the task</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <div class="sec-kicker" style="margin-bottom: 12px;">Judge output contract</div>
+        <pre><span class="hl">JUDGE 1</span>
+<span class="cy">candidate-1</span>: 4.64/10 | correctness 5.00, completeness 4.50, quality 4.40
+  evidence: src/hero.tsx:42, dist/index.html
+  reference: n/a
+<span class="cy">candidate-2</span>: 9.12/10 | correctness 9.50, completeness 9.00, quality 8.90
+  evidence: src/hero.tsx:88, verified responsive at 375px
+  reference: benchmark hero hierarchy matched
+<span class="hl">ranking</span>: candidate-2 &gt; candidate-1 &gt; ...</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap" id="reference">
+    <div class="callout">
+      <div class="callout-icon" aria-hidden="true">◎</div>
+      <div>
+        <span class="tag">Conditional · design tasks only</span>
+        <h3>Real-world benchmark mode</h3>
+        <p>
+          Only when the task asks to <strong>make a landing page</strong> or to
+          <strong>choose among designs</strong>, Arena adds three
+          <code>arena-researcher</code> subagents, paired one-to-one with the
+          judges.
+        </p>
+        <p>
+          Each researcher searches the web for a big, demonstrably successful
+          reference work — an award-winning landing page, a major brand site, or
+          a recognized design leader — cites the URL and success evidence, and
+          extracts concrete criteria such as hero, hierarchy, typography, color,
+          CTA, trust, motion, responsiveness, and accessibility. Judges compare
+          candidates against that benchmark without expecting copying.
+        </p>
+        <p>
+          Any other task skips this phase completely. No research, no benchmark,
+          first-principles judging only.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap" id="install">
+    <div class="sec-head">
+      <div class="sec-kicker">Install</div>
+      <h2>Drop files in. Ask for an arena.</h2>
+      <p class="sec-sub">
+        Skill and three agent presets live in your OpenCode config. The skill
+        falls back to <code>general</code> subagents if presets are not loaded.
+      </p>
+    </div>
+    <div class="install-grid">
+      <div>
+        <div class="code-block">
+          <span class="label">Skill file</span>
+          <button class="copy" type="button" data-copy="skill">Copy</button>
+          <pre id="copy-skill">~/.config/opencode/skills/arena/SKILL.md
+~/.config/opencode/skills/arena/README.md</pre>
+        </div>
+        <div class="code-block" style="margin-top: 18px;">
+          <span class="label">Agent presets</span>
+          <button class="copy" type="button" data-copy="agents">Copy</button>
+          <pre id="copy-agents">~/.config/opencode/agents/arena-worker.md
+~/.config/opencode/agents/arena-judge.md
+~/.config/opencode/agents/arena-researcher.md</pre>
+        </div>
+        <ul class="file-tree">
+          <li><span>arena-worker</span> — candidate solver, spawned 5x</li>
+          <li><span>arena-judge</span> — decimal scorer, spawned 3x</li>
+          <li><span>arena-researcher</span> — design benchmark, 3x conditional</li>
+        </ul>
+      </div>
+      <div>
+        <div class="code-block">
+          <span class="label">Run the slash command</span>
+          <button class="copy" type="button" data-copy="prompt">Copy</button>
+          <pre id="copy-prompt">/arena Build a pricing page for a CLI tool. Three tiers.
+
+It spawns 5 candidates, then 3 judges,
+ranks every candidate X.XX/10, and delivers
+the highest-scoring result.</pre>
+        </div>
+        <div class="code-block" style="margin-top: 18px;">
+          <span class="label">Windows paths in this setup</span>
+          <button class="copy" type="button" data-copy="win">Copy</button>
+          <pre id="copy-win">C:\Users\&lt;you&gt;\.config\opencode\skills\arena\
+C:\Users\&lt;you&gt;\.config\opencode\agents\arena-*.md</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap">
+  <span>Arena · OpenCode skill · 5 candidates · 3 judges · decimal ranking</span>
+  <span class="mono">0.00 – 10.00 / 10</span>
+</footer>
+
+<script>
+  (function () {
+    var rows = document.querySelectorAll('.row[data-score]');
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function fill(row) {
+      var pct = Math.max(0, Math.min(100, Number(row.getAttribute('data-score'))));
+      var bar = row.querySelector('.bar-fill');
+      if (bar) bar.style.width = pct + '%';
+    }
+
+    if (reduced || !('IntersectionObserver' in window)) {
+      rows.forEach(fill);
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            var row = entry.target;
+            setTimeout(function () { fill(row); }, 120 * Array.prototype.indexOf.call(rows, row));
+            io.unobserve(row);
+          }
+        });
+      }, { threshold: 0.35 });
+      rows.forEach(function (row) { io.observe(row); });
+    }
+
+    document.querySelectorAll('.copy').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = 'copy-' + btn.getAttribute('data-copy');
+        var el = document.getElementById(id);
+        if (!el) return;
+        var text = el.textContent;
+        var done = function () {
+          var old = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(function () { btn.textContent = old; }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () {});
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); done(); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      });
+    });
+  })();
+</script>
+</body>
+</html>
