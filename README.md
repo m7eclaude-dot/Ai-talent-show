@@ -26,7 +26,7 @@ Installed in the local OpenCode config:
 
 ## Publish as GitHub Pages
 
-1. Create a GitHub repo named `<user>.github.io` or any repo name, e.g. `arena-skill`.
+1. Create a GitHub repo named `<user>.github.io` or any repo name, e.g. `opencode-talent-show`.
 2. Push this folder:
 
 ```bash
