@@ -1,42 +1,74 @@
-# Arena — OpenCode skill landing page
+# Arena — OpenCode Talent Show
 
-Static GitHub Pages site for the `arena` OpenCode skill.
+Competitive multi-agent skill for OpenCode.
 
-## What is Arena?
+- **5 independent candidate subagents** solve one shared brief in isolation.
+- **3 independent judges** verify claims and score every candidate `0.00` to `10.00` with two decimals using a weighted rubric.
+- **Highest mean wins.** Tie-break: median → minimum → fresh blind judge.
+- **Design benchmark mode only** for landing-page or design-choice tasks: 3 researcher subagents find a big successful real-world work online for judges to compare against.
+- **Slash command:** `/arena <task>`.
 
-- 5 independent candidate subagents solve the same brief.
-- 3 independent judges score every candidate `0.00` to `10.00` with two decimals (e.g. `4.64/10`).
-- Highest mean score wins. Ties break by median, then minimum, then a fresh blind judge.
-- Landing-page or design-choice tasks only: 3 researcher subagents find a big successful real-world reference online and supply a benchmark to the judges.
+GitHub Pages: https://m7eclaude-dot.github.io/opencode-talent-show/
 
-## Files
+## Install
 
-- `index.html` — self-contained landing page (no external assets, no build step)
-- `README.md` — this file
+Windows (PowerShell):
 
-## Skill files (outside this repo)
-
-Installed in the local OpenCode config:
-
-- `C:\Users\Ster\.config\opencode\skills\arena\SKILL.md`
-- `C:\Users\Ster\.config\opencode\commands\arena.md` (slash command `/arena <task>`)
-- `C:\Users\Ster\.config\opencode\agents\arena-worker.md`
-- `C:\Users\Ster\.config\opencode\agents\arena-judge.md`
-- `C:\Users\Ster\.config\opencode\agents\arena-researcher.md`
-
-## Publish as GitHub Pages
-
-1. Create a GitHub repo named `<user>.github.io` or any repo name, e.g. `opencode-talent-show`.
-2. Push this folder:
-
-```bash
-git add index.html README.md
-git commit -m "docs: add Arena skill landing page"
-git remote add origin https://github.com/<user>/<repo>.git
-git push -u origin main
+```powershell
+irm https://m7eclaude-dot.github.io/opencode-talent-show/install.ps1 | iex
 ```
 
-3. In the repo: **Settings → Pages → Source: Deploy from a branch → Branch: `main`, folder `/ (root)` → Save**.
-4. Page goes live at `https://<user>.github.io/<repo>/`.
+macOS / Linux:
 
-No `gh` CLI installed on this machine, so repo creation and push are manual.
+```bash
+curl -fsSL https://m7eclaude-dot.github.io/opencode-talent-show/install.sh | bash
+```
+
+Installer installs:
+
+- `skills/arena/SKILL.md` + `README.md`
+- `commands/arena.md` → `/arena <task>`
+- `agents/arena-worker.md`, `arena-judge.md`, `arena-researcher.md`
+- GitHub CLI (`gh`) when missing (winget / brew / apt / dnf / release binary)
+- Prints a `gh auth login` hint when not authenticated; never forces login
+- Falls back to raw GitHub URLs if Pages download fails
+
+Config dir: `~/.config/opencode` (Windows: `%USERPROFILE%\.config\opencode`), or `OPENCODE_CONFIG_DIR` / `XDG_CONFIG_HOME`.
+
+## Usage
+
+```text
+/arena Build a pricing page for a CLI tool. Three tiers.
+```
+
+Or natural language: "use the arena skill on ...".
+
+All run files go under `.arena/<run-id>/`: `BRIEF.md`, `candidate-1..5/`, optional `research-1..3.md`, `judge-1..3.md`, `RESULTS.md`.
+
+## Scoring
+
+| Criterion | Weight |
+|---|---|
+| Requirements & correctness | 35% |
+| Completeness | 20% |
+| Craft & quality | 25% |
+| Robustness | 10% |
+| Evidence & verification | 10% |
+
+Scale anchors: 9.00–10.00 exceptional · 7.00–8.99 strong · 5.00–6.99 acceptable · 3.00–4.99 weak · 0.00–2.99 broken.
+
+## Repo layout
+
+- `index.html` — self-contained GitHub Pages site
+- `install.ps1` — Windows installer
+- `install.sh` — macOS/Linux installer
+- `files/skills/arena/` — skill payload served to installer
+- `files/commands/arena.md` — slash command payload
+- `files/agents/arena-*.md` — agent preset payloads
+- `.nojekyll` — serve files raw on Pages
+
+Local dev copy installed at `C:\Users\Ster\.config\opencode\`.
+
+## Publish
+
+Repo: `m7eclaude-dot/opencode-talent-show`, branch `main`, Pages from root.
