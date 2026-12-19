@@ -8,6 +8,8 @@
 [![License](https://img.shields.io/badge/license-MIT%20(default)-c7fa63?style=flat-square)](LICENSE)
 [![Site](https://img.shields.io/badge/documentation-live-8ce7d1?style=flat-square)](https://m7eclaude-dot.github.io/opencode-talent-show/)
 [![Version](https://img.shields.io/badge/version-1.0.0-7d8f84?style=flat-square)](CHANGELOG.md)
+[![CI](https://github.com/m7eclaude-dot/opencode-talent-show/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/m7eclaude-dot/opencode-talent-show/actions/workflows/validate.yml)
+[![GitHub stars](https://img.shields.io/github/stars/m7eclaude-dot/opencode-talent-show?style=flat-square)](https://github.com/m7eclaude-dot/opencode-talent-show/stargazers)
 
 [Website](https://m7eclaude-dot.github.io/opencode-talent-show/) · [How it works](#how-it-works) · [Install](#install) · [License choices](LICENSES.md)
 
