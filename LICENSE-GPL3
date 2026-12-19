@@ -1,9 +1,9 @@
-GNU GENERAL PUBLIC LICENSE
-Version 3, 29 June 2007
+GNU General Public License version 3.0 reference notice
 
-Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
-Everyone is permitted to copy and distribute verbatim or modified copies of this license document, but changing it is not allowed.
+SPDX-License-Identifier: GPL-3.0-only
 
-Preamble
+This repository offers GPL-3.0-only as an alternative licensing option. This file is a reference notice, not the complete license text. Use the complete canonical terms published by the Free Software Foundation:
 
-The GNU General Public License is a copyleft license for free software. ...
+https://www.gnu.org/licenses/gpl-3.0.en.html
+
+Read LICENSES.md for the project's choose-one licensing policy.

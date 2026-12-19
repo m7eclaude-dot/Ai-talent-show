@@ -3,6 +3,23 @@
 All notable changes to Arena are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Refreshed, responsive product landing page with clearer installation paths and a more direct explanation of Arena's workflow.
+- Contribution and security reporting guidance.
+- Explicit choose-one license policy and canonical references for the alternative license texts.
+
+### Changed
+
+- Reworked the README around the user journey: understand, install, run, inspect, and contribute.
+- Clarified that MIT is the default license and the alternatives are not cumulative.
+
+### Fixed
+
+- Replaced truncated Apache-2.0 and GPL-3.0 placeholder text with clear reference notices to the canonical full license documents.
+
 ## [1.0.0] - 2026-12-19
 
 ### Added

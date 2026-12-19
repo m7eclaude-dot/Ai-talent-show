@@ -1,1453 +1,437 @@
-<!DOCTYPE html>
-<html lang="en" class="no-js">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arena — OpenCode Talent Show · 5 candidates, 3 judges, 1 winner</title>
-<meta name="description" content="Arena is an OpenCode skill and /arena command: 5 independent candidates solve one brief, 3 independent judges score each from 0.00 to 10.00 with two decimals, and the highest mean wins.">
-<meta name="theme-color" content="#f3eee2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#15120b" media="(prefers-color-scheme: dark)">
-<link rel="canonical" href="https://m7eclaude-dot.github.io/opencode-talent-show/">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Arena — OpenCode Talent Show">
-<meta property="og:url" content="https://m7eclaude-dot.github.io/opencode-talent-show/">
-<meta property="og:title" content="Arena — OpenCode Talent Show">
-<meta property="og:description" content="5 candidates build. 3 judges score 0.00–10.00. Highest mean wins. An OpenCode skill with a one-command install.">
-<meta property="og:image" content="https://m7eclaude-dot.github.io/opencode-talent-show/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Arena — OpenCode Talent Show. Five build, three judge, one wins.">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Arena — OpenCode Talent Show">
-<meta name="twitter:description" content="5 candidates build. 3 judges score 0.00–10.00. Highest mean wins. An OpenCode skill with a one-command install.">
-<meta name="twitter:image" content="https://m7eclaude-dot.github.io/opencode-talent-show/og-image.png">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareSourceCode",
-  "name": "Arena",
-  "alternateName": "OpenCode Talent Show",
-  "description": "An OpenCode skill and /arena command: 5 independent candidate subagents solve one brief in isolation, 3 independent judges verify and score each candidate from 0.00 to 10.00 with two decimals using a weighted rubric, and the highest mean wins.",
-  "url": "https://m7eclaude-dot.github.io/opencode-talent-show/",
-  "codeRepository": "https://github.com/m7eclaude-dot/opencode-talent-show",
-  "programmingLanguage": ["Markdown", "HTML", "JavaScript", "PowerShell", "Bash"],
-  "license": "https://opensource.org/licenses/MIT",
-  "author": { "@type": "Person", "name": "m7eclaude-dot", "url": "https://github.com/m7eclaude-dot" },
-  "version": "1.0.0"
-}
-</script>
-<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
-<style>
-  /* ============ tokens ============ */
-  :root{
-    --paper:#f3eee2;
-    --paper-2:#faf6ec;
-    --ink:#16130c;
-    --ink-soft:#37322a;
-    --muted:#5d5648;
-    --line:rgba(22,19,12,.16);
-    --line-strong:rgba(22,19,12,.32);
-    --lime:#c8f560;
-    --lime-soft:rgba(200,245,96,.35);
-    --accent-ink:#3d5410;
-    --term:#14110b;
-    --term-text:#efe7d6;
-    --term-muted:#a79d89;
-    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
-    --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
-    --mono:ui-monospace,"Cascadia Code",SFMono-Regular,Consolas,"Liberation Mono",monospace;
-    --radius:2px;
-    --shadow:8px 8px 0 rgba(22,19,12,.09);
-    --wrap:1180px;
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1110">
+  <title>Arena — Five builds. Three judges. One winner.</title>
+  <meta name="description" content="Arena is an OpenCode skill that sends one brief to five isolated candidate agents, then has three independent judges verify and score the results.">
+  <link rel="canonical" href="https://m7eclaude-dot.github.io/opencode-talent-show/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arena">
+  <meta property="og:url" content="https://m7eclaude-dot.github.io/opencode-talent-show/">
+  <meta property="og:title" content="Arena — Five builds. Three judges. One winner.">
+  <meta property="og:description" content="A competitive multi-agent workflow for OpenCode. One brief, five independent builds, three evidence-based judges.">
+  <meta property="og:image" content="https://m7eclaude-dot.github.io/opencode-talent-show/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Arena — Five builds. Three judges. One winner.">
+  <meta name="twitter:description" content="A competitive multi-agent workflow for OpenCode.">
+  <meta name="twitter:image" content="https://m7eclaude-dot.github.io/opencode-talent-show/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"SoftwareSourceCode",
+    "name":"Arena",
+    "alternateName":"OpenCode Talent Show",
+    "description":"An OpenCode skill that runs five isolated candidate agents and three independent judges, then delivers the highest-scoring result.",
+    "url":"https://m7eclaude-dot.github.io/opencode-talent-show/",
+    "codeRepository":"https://github.com/m7eclaude-dot/opencode-talent-show",
+    "programmingLanguage":["Markdown","HTML","JavaScript","PowerShell","Bash"],
+    "license":"https://opensource.org/licenses/MIT",
+    "version":"1.0.0"
   }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --paper:#15120b;
-      --paper-2:#1d1910;
-      --ink:#efe9da;
-      --ink-soft:#cfc7b5;
-      --muted:#a89f8c;
-      --line:rgba(239,233,218,.16);
-      --line-strong:rgba(239,233,218,.34);
-      --accent-ink:#c8f560;
-      --shadow:8px 8px 0 rgba(0,0,0,.4);
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#0b1110; --bg-soft:#101a17; --panel:#13211c; --panel-2:#172820;
+      --ink:#f0f6ef; --muted:#a2b5a8; --faint:#71867a; --line:#294036;
+      --lime:#c7fa63; --lime-dark:#7ea83a; --orange:#ffb36b; --cyan:#8ce7d1;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+      --serif:Georgia,"Times New Roman",serif;
+      --max:1160px;
     }
-  }
-
-  *,*::before,*::after{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    margin:0;
-    background:var(--paper);
-    color:var(--ink);
-    font-family:var(--sans);
-    font-size:16px;
-    line-height:1.6;
-    -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
-  }
-  @media (prefers-reduced-motion: reduce){
-    html{scroll-behavior:auto}
-    *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
-  }
-  ::selection{background:var(--lime);color:#16130c}
-  img,svg{max-width:100%}
-  a{color:inherit}
-  code,kbd,pre{font-family:var(--mono)}
-  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;line-height:1.1;margin:0}
-  p{margin:0}
-  :focus-visible{outline:3px solid var(--accent-ink);outline-offset:3px}
-  .wrap{width:min(var(--wrap),calc(100% - 36px));margin-inline:auto}
-  .sr-only{position:absolute !important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-  .skip{
-    position:absolute;left:12px;top:-60px;z-index:100;
-    background:var(--ink);color:var(--paper);padding:10px 16px;
-    font-family:var(--mono);font-size:.8rem;text-decoration:none;
-    border:2px solid var(--lime);
-  }
-  .skip:focus{top:12px}
-  .no-js .menu-btn{display:none}
-  .no-js .site-nav{display:flex;flex-wrap:wrap;gap:2px 14px}
-  .no-js .copy-btn{display:none}
-  .mono-label{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-
-  /* ============ header ============ */
-  .site-head{
-    display:flex;align-items:center;justify-content:space-between;gap:16px;
-    padding-block:18px;
-    border-bottom:1px solid var(--line-strong);
-    position:relative;z-index:20;
-  }
-  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
-  .brand-mark{
-    width:34px;height:34px;flex:none;display:grid;place-items:center;
-    background:var(--ink);color:var(--paper);border:1px solid var(--ink);
-  }
-  .brand-mark svg{width:24px;height:24px;display:block}
-  .brand-name{font-family:var(--serif);font-weight:700;font-size:1.3rem;line-height:1;letter-spacing:-.02em}
-  .brand-sub{font-family:var(--mono);font-size:.56rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);line-height:1.4;display:none}
-  @media (min-width:560px){.brand-sub{display:block;border-left:1px solid var(--line-strong);padding-left:10px}}
-
-  .menu-btn{
-    display:inline-flex;align-items:center;gap:8px;
-    background:transparent;color:var(--ink);border:1px solid var(--line-strong);
-    font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;
-    padding:9px 12px;cursor:pointer;
-  }
-  .menu-btn:hover{background:var(--ink);color:var(--paper)}
-  .site-nav{display:none}
-  .site-nav.is-open{
-    display:flex;flex-direction:column;gap:4px;
-    position:absolute;left:0;right:0;top:100%;
-    background:var(--paper);border:1px solid var(--line-strong);border-top:0;
-    padding:10px 18px 16px;
-  }
-  .site-nav a{
-    font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
-    text-decoration:none;color:var(--ink-soft);padding:9px 2px;border-bottom:1px solid var(--line);
-  }
-  .site-nav a:hover{color:var(--ink);border-bottom-color:var(--ink)}
-  @media (min-width:900px){
-    .menu-btn{display:none}
-    .site-nav,.site-nav.is-open{display:flex;flex-direction:row;gap:2px;position:static;border:0;padding:0;background:transparent}
-    .site-nav a{border-bottom:0;padding:9px 12px}
-    .site-nav a:hover{border-bottom:0}
-    .site-nav .nav-ext{border-left:1px solid var(--line-strong);margin-left:8px;padding-left:16px}
-  }
-
-  /* ============ buttons ============ */
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:9px;
-    padding:13px 22px;border:1px solid var(--ink);border-radius:var(--radius);
-    font-family:var(--mono);font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
-    text-decoration:none;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,background .12s ease,color .12s ease;
-  }
-  .btn svg{width:16px;height:16px;flex:none}
-  .btn-primary{background:var(--lime);border-color:var(--ink);color:#16130c}
-  .btn-primary:hover{background:var(--ink);border-color:var(--ink);color:var(--paper-2);transform:translate(-2px,-2px);box-shadow:4px 4px 0 rgba(22,19,12,.2)}
-  .btn-ghost{background:transparent;color:var(--ink)}
-  .btn-ghost:hover{background:var(--ink);color:var(--paper-2);transform:translate(-2px,-2px);box-shadow:4px 4px 0 rgba(22,19,12,.2)}
-  .btn-small{padding:9px 14px;font-size:.64rem}
-
-  /* ============ hero ============ */
-  .hero{
-    display:grid;gap:34px;
-    padding-block:44px 52px;
-  }
-  @media (min-width:960px){
-    .hero{grid-template-columns:1.02fr .98fr;gap:48px;align-items:start;padding-block:64px 72px}
-  }
-  .kicker{
-    display:inline-flex;align-items:center;gap:9px;
-    font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--ink-soft);margin-bottom:20px;
-  }
-  .kicker .dot{width:7px;height:7px;background:var(--lime);border:1px solid var(--ink);border-radius:50%;flex:none}
-  h1{font-size:clamp(2.7rem,7.4vw,4.7rem);font-weight:700;letter-spacing:-.03em;line-height:.98}
-  h1 .line{display:block}
-  h1 em{
-    font-style:italic;font-weight:600;color:#16130c;
-    background:linear-gradient(transparent 64%, var(--lime) 64%, var(--lime) 92%, transparent 92%);
-    padding-inline:2px;
-  }
-  .lede{max-width:50ch;color:var(--ink-soft);font-size:clamp(1rem,1.5vw,1.1rem);line-height:1.65;margin-top:20px}
-  .lede strong{color:var(--ink);font-weight:650}
-  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-  .hero-meta{
-    display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;padding-top:16px;
-    border-top:1px solid var(--line);
-    font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
-  }
-  .hero-meta b{color:var(--ink);font-weight:700}
-
-  /* terminal replay */
-  .terminal{
-    position:relative;border:1px solid var(--ink);background:var(--term);color:var(--term-text);
-    box-shadow:var(--shadow);
-  }
-  .term-bar{
-    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-    padding:9px 12px;border-bottom:1px solid rgba(239,231,214,.18);
-    background:rgba(255,255,255,.03);
-  }
-  .term-dots{display:inline-flex;gap:5px;flex:none}
-  .term-dots i{width:8px;height:8px;border-radius:50%;background:#3a352a;border:1px solid rgba(239,231,214,.25)}
-  .term-dots i:first-child{background:var(--lime)}
-  .term-title{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--term-muted)}
-  .term-badge{
-    margin-left:auto;font-family:var(--mono);font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;
-    color:#16130c;background:var(--lime);padding:3px 8px;font-weight:700;
-  }
-  .replay{
-    margin:0;padding:16px 14px 18px;min-height:300px;
-    font-family:var(--mono);font-size:.68rem;line-height:1.75;
-    white-space:pre-wrap;overflow-wrap:anywhere;
-  }
-  @media (min-width:560px){.replay{font-size:.72rem}}
-  .replay::after{content:"▌";color:var(--lime);animation:blink 1.1s steps(1) infinite}
-  @keyframes blink{50%{opacity:0}}
-  .rline{display:block}
-  .r-cmd{color:#f4edda}
-  .r-dim{color:var(--term-muted)}
-  .r-phase{color:#f4edda;font-weight:700}
-  .r-ok{color:var(--lime)}
-  .r-score{color:#e5dcc6}
-  .r-win{color:#16130c;background:var(--lime);display:inline-block;padding:0 6px;font-weight:700}
-  .r-warn{color:#ffc857}
-  .term-foot{
-    display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;
-    padding:10px 12px;border-top:1px dashed rgba(239,231,214,.22);
-    font-family:var(--mono);font-size:.56rem;letter-spacing:.06em;color:var(--term-muted);
-  }
-  .term-foot b{color:var(--term-text);font-weight:600}
-
-  /* ============ band ============ */
-  .band{background:var(--ink);color:var(--paper);padding-block:22px}
-  .band-inner{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
-  .band-item{display:flex;align-items:baseline;gap:8px}
-  .band-item b{font-family:var(--serif);font-size:1.5rem;line-height:1;color:var(--lime)}
-  .band-item span{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--paper)}
-  .band-arrow{color:var(--lime);font-family:var(--serif);font-size:1.2rem;line-height:1}
-  .band-note{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 18px;font-family:var(--mono);font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:#b8ae9a}
-  .band-note b{color:var(--paper);font-weight:600}
-
-  /* ============ sections ============ */
-  .section{padding-block:56px;border-bottom:1px solid var(--line)}
-  @media (min-width:760px){.section{padding-block:76px}}
-  .sec-head{max-width:72ch;margin-bottom:32px}
-  .sec-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
-  .sec-num{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;color:var(--accent-ink);border:1px solid var(--line-strong);padding:3px 7px}
-  .sec-kicker{font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
-  .sec-rule{flex:1;height:1px;background:var(--line-strong);max-width:180px}
-  h2{font-size:clamp(1.7rem,3.6vw,2.5rem);letter-spacing:-.02em;margin-bottom:12px}
-  .sec-sub{color:var(--ink-soft);font-size:.95rem;max-width:66ch}
-  .sec-sub code, .p-note code, p code, li code{
-    font-family:var(--mono);font-size:.85em;background:rgba(22,19,12,.06);
-    padding:1px 5px;border:1px solid var(--line);
-  }
-  @media (prefers-color-scheme: dark){
-    .sec-sub code, .p-note code, p code, li code{background:rgba(239,233,218,.08)}
-  }
-
-  /* format ledger */
-  .ledger{display:grid;gap:0;border:1px solid var(--ink);background:var(--paper-2)}
-  @media (min-width:760px){.ledger{grid-template-columns:1fr 1fr}}
-  .entry{display:flex;gap:16px;padding:22px;border-bottom:1px solid var(--line)}
-  @media (min-width:760px){
-    .entry{border-right:1px solid var(--line)}
-    .entry:nth-child(2n){border-right:0}
-    .entry:nth-last-child(-n+2){border-bottom:0}
-  }
-  .entry:last-child{border-bottom:0}
-  @media (max-width:759px){.entry:last-child{border-bottom:0}}
-  .entry-num{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;color:var(--accent-ink);flex:none;padding-top:3px}
-  .entry h3{font-size:1.12rem;margin-bottom:6px}
-  .entry p{font-size:.88rem;color:var(--ink-soft)}
-
-  /* timeline */
-  .timeline{list-style:none;margin:0;padding:0;display:grid;gap:0;border:1px solid var(--ink);background:var(--paper-2)}
-  .phase{display:grid;grid-template-columns:52px 1fr;border-bottom:1px solid var(--line)}
-  .phase:last-child{border-bottom:0}
-  .phase-marker{
-    display:grid;place-items:start center;padding-top:22px;
-    font-family:var(--serif);font-size:1.6rem;font-weight:700;line-height:1;
-    color:var(--accent-ink);border-right:1px solid var(--line);
-  }
-  .phase-body{padding:20px 20px 22px}
-  .phase-meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:8px}
-  .phase-tag{font-family:var(--mono);font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:2px 7px;font-weight:600}
-  .phase.conditional .phase-tag{background:var(--lime);color:#16130c;border:1px solid var(--ink)}
-  .phase-count{font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-  .phase h3{font-size:1.14rem;margin-bottom:7px}
-  .phase p{font-size:.88rem;color:var(--ink-soft)}
-  .note-box{
-    margin-top:20px;border:1px dashed var(--line-strong);background:var(--paper-2);
-    padding:18px 20px;font-size:.86rem;color:var(--ink-soft);
-  }
-  .note-box b{color:var(--ink)}
-  .note-box code{font-family:var(--mono);font-size:.85em;background:rgba(22,19,12,.06);padding:1px 5px;border:1px solid var(--line)}
-
-  /* scoring */
-  .score-grid{display:grid;gap:22px;margin-bottom:26px}
-  @media (min-width:860px){.score-grid{grid-template-columns:1.05fr .95fr}}
-  .panel{border:1px solid var(--ink);background:var(--paper-2);padding:22px}
-  .panel-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
-  .panel-title h3{font-size:1.16rem}
-  .panel-title span{font-family:var(--mono);font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  .panel-note{font-size:.82rem;color:var(--muted);margin-bottom:16px}
-  .rubric{list-style:none;margin:0;padding:0;display:grid;gap:13px}
-  .rubric-top{display:flex;justify-content:space-between;gap:12px;font-size:.84rem;margin-bottom:5px}
-  .rubric-pct{font-family:var(--mono);font-size:.72rem;color:var(--accent-ink);font-weight:700}
-  .bar{height:9px;border:1px solid var(--ink);background:var(--paper);overflow:hidden}
-  .bar-fill{display:block;height:100%;background:var(--lime);border-right:1px solid var(--ink)}
-  .scale{list-style:none;margin:0;padding:0;border:1px solid var(--line-strong);background:var(--paper)}
-  .scale li{display:flex;align-items:baseline;gap:14px;padding:9px 13px;border-bottom:1px solid var(--line);border-left:4px solid var(--ink)}
-  .scale li:last-child{border-bottom:0}
-  .scale .s-exc{border-left-color:var(--lime)}
-  .scale .s-weak{border-left-color:var(--line-strong)}
-  .scale-range{font-family:var(--mono);font-size:.7rem;white-space:nowrap;font-weight:700}
-  .scale-label{font-size:.84rem;color:var(--ink-soft)}
-  .scale-anchor{margin-top:16px;font-family:var(--mono);font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-  .scale-anchor b{color:var(--ink)}
-
-  .scorecard{display:grid;gap:22px;border:1px solid var(--ink);background:var(--paper-2);padding:22px}
-  @media (min-width:860px){.scorecard{grid-template-columns:1.1fr .9fr}}
-  .table-scroll{overflow-x:auto}
-  table.data{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.74rem;min-width:380px}
-  table.data caption{
-    caption-side:top;text-align:left;font-family:var(--sans);font-size:.78rem;color:var(--muted);
-    padding-bottom:9px;
-  }
-  table.data th{font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:right;padding:0 8px 8px;border-bottom:1px solid var(--line-strong);font-weight:600}
-  table.data th:first-child{text-align:left;padding-left:0}
-  table.data td{text-align:right;padding:8px;border-bottom:1px solid var(--line);color:var(--ink-soft)}
-  table.data td:first-child{text-align:left;padding-left:0}
-  table.data tr.winner td{background:rgba(200,245,96,.22);color:var(--ink);font-weight:700}
-  table.data tr:last-child td{border-bottom:0}
-  .table-note{font-size:.78rem;color:var(--muted);margin-top:10px}
-  .table-note b{color:var(--ink)}
-
-  .worked{margin-top:22px;border:1px solid var(--ink);background:var(--paper-2);padding:22px;display:grid;gap:14px}
-  @media (min-width:860px){.worked{grid-template-columns:1fr 1fr;align-items:start}}
-  .worked h3{font-size:1.16rem;margin-bottom:6px}
-  .worked p{font-size:.86rem;color:var(--ink-soft)}
-  .worked pre{
-    margin:0;background:var(--term);color:var(--term-text);padding:15px;
-    font-size:.7rem;line-height:1.8;overflow-x:auto;border:1px solid var(--ink);
-  }
-  .worked pre .hl{color:var(--lime)}
-  .worked pre .dim{color:var(--term-muted)}
-
-  /* real run */
-  .run-panel{border:1px solid var(--ink);background:var(--paper-2);padding:22px}
-  .run-panel .table-scroll{margin-top:8px}
-  .run-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line-strong);font-size:.82rem;color:var(--ink-soft)}
-  .run-foot a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:3px;text-underline-offset:3px}
-  .run-foot a:hover{background:var(--lime);color:#16130c}
-  .flag{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--ink);padding:3px 8px;background:var(--lime);color:#16130c;font-weight:700}
-
-  /* agents */
-  .agents{display:grid;gap:16px}
-  @media (min-width:860px){.agents{grid-template-columns:repeat(3,1fr)}}
-  .agent{display:flex;flex-direction:column;border:1px solid var(--ink);border-top:4px solid var(--ink);background:var(--paper-2);padding:20px}
-  .agent.judge{border-top-color:var(--lime)}
-  .agent.researcher{border-top-style:dashed}
-  .agent-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:4px}
-  .agent-name{font-family:var(--mono);font-size:.78rem;font-weight:700;letter-spacing:.02em;overflow-wrap:anywhere}
-  .agent-count{font-family:var(--serif);font-size:2rem;font-weight:700;line-height:.9;letter-spacing:-.03em;flex:none}
-  .agent.judge .agent-count{background:var(--lime);padding:0 6px;color:#16130c}
-  .agent-role{font-family:var(--mono);font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
-  .agent p.agent-desc{font-size:.86rem;color:var(--ink-soft);margin-bottom:14px}
-  .agent ul{list-style:none;margin:auto 0 0;padding:0;display:grid;gap:6px;font-size:.8rem;color:var(--ink-soft)}
-  .agent li{padding-left:15px;position:relative}
-  .agent li::before{content:"▸";position:absolute;left:0;top:1px;font-size:.62rem;color:var(--accent-ink)}
-
-  /* when to use */
-  .two-col{display:grid;gap:16px}
-  @media (min-width:820px){.two-col{grid-template-columns:1fr 1fr}}
-  .use-card{border:1px solid var(--ink);background:var(--paper-2);padding:22px}
-  .use-card.skip-card{border-style:dashed}
-  .use-card h3{font-size:1.2rem;margin-bottom:4px}
-  .use-card .mono-label{display:block;margin-bottom:12px}
-  .use-card ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:.88rem;color:var(--ink-soft)}
-  .use-card li{padding-left:18px;position:relative}
-  .use-card li::before{content:"✓";position:absolute;left:0;font-family:var(--mono);font-size:.7rem;color:var(--accent-ink);top:3px}
-  .skip-card li::before{content:"×"}
-
-  /* command cards */
-  .cmd-grid{display:grid;gap:14px}
-  @media (min-width:820px){.cmd-grid{grid-template-columns:1fr 1fr}}
-  .cmd-card{border:1px solid var(--ink);background:var(--paper-2);display:flex;flex-direction:column}
-  .cmd-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  .cmd-head b{color:var(--ink);font-weight:700}
-  .cmd-body{display:flex;align-items:flex-start;gap:8px;padding:12px;flex:1}
-  .prompt{color:var(--accent-ink);font-family:var(--mono);font-size:.78rem;line-height:1.7;flex:none;user-select:none}
-  .cmd{font-family:var(--mono);font-size:.72rem;line-height:1.7;overflow-wrap:anywhere;color:var(--ink-soft);flex:1}
-  .cmd-note{padding:0 12px 11px;font-family:var(--mono);font-size:.55rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-  .copy-btn{
-    flex:none;border:1px solid var(--line-strong);background:transparent;color:var(--ink-soft);
-    font-family:var(--mono);font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;
-    padding:4px 8px;cursor:pointer;transition:background .12s ease,color .12s ease,border-color .12s ease;
-  }
-  .copy-btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-  .copy-btn.is-done{background:var(--lime);border-color:var(--ink);color:#16130c}
-
-  /* cost */
-  .cost-grid{display:grid;gap:14px}
-  @media (min-width:820px){.cost-grid{grid-template-columns:repeat(3,1fr)}}
-  .cost-card{border:1px solid var(--ink);background:var(--paper-2);padding:20px}
-  .cost-card .big{font-family:var(--serif);font-size:2.2rem;font-weight:700;line-height:1;margin-bottom:6px}
-  .cost-card .big small{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-left:6px}
-  .cost-card p{font-size:.84rem;color:var(--ink-soft)}
-  .cost-note{margin-top:16px;font-size:.84rem;color:var(--ink-soft);border-left:4px solid var(--lime);padding:10px 14px;background:var(--paper-2)}
-
-  /* limitations */
-  .limits{list-style:none;margin:0;padding:0;counter-reset:lim;display:grid;gap:0;border:1px solid var(--ink);background:var(--paper-2)}
-  .limits li{counter-increment:lim;display:flex;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line);font-size:.9rem;color:var(--ink-soft)}
-  .limits li:last-child{border-bottom:0}
-  .limits li::before{content:counter(lim,decimal-leading-zero);font-family:var(--mono);font-size:.62rem;color:var(--accent-ink);padding-top:4px;flex:none}
-  .limits b{color:var(--ink)}
-
-  /* install */
-  .tabs{display:flex;gap:0;border:1px solid var(--ink);border-bottom:0;background:var(--paper-2);width:fit-content;max-width:100%}
-  .tab{
-    border:0;background:transparent;color:var(--ink-soft);
-    font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;
-    padding:10px 14px;cursor:pointer;border-right:1px solid var(--line);
-  }
-  .tab:last-child{border-right:0}
-  .tab[aria-selected="true"]{background:var(--ink);color:var(--paper);font-weight:700}
-  .tab:hover:not([aria-selected="true"]){background:var(--lime);color:#16130c}
-  .install-panel-box{border:1px solid var(--ink);background:var(--paper-2);padding:20px}
-  [role="tabpanel"]{padding:0}
-  [role="tabpanel"]:focus-visible{outline-offset:-3px}
-  .cmd-row{display:flex;align-items:flex-start;gap:8px;border:1px solid var(--line-strong);background:var(--paper);padding:10px 12px}
-  .cmd-row .cmd{font-size:.74rem}
-  .trust-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-family:var(--mono);font-size:.6rem;letter-spacing:.06em;text-transform:uppercase}
-  .trust-links a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:2px;text-underline-offset:3px}
-  .trust-links a:hover{background:var(--lime);color:#16130c}
-  .checksum{margin-top:14px;border-top:1px dashed var(--line-strong);padding-top:12px;display:grid;gap:5px}
-  .checksum code{font-size:.62rem;overflow-wrap:anywhere;color:var(--ink-soft)}
-  .checksum .mono-label{display:flex;justify-content:space-between;gap:10px}
-
-  .install-grid{display:grid;gap:20px}
-  @media (min-width:900px){.install-grid{grid-template-columns:1.05fr .95fr;align-items:start}}
-  .checklist{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:.86rem;color:var(--ink-soft)}
-  .checklist li{padding-left:22px;position:relative}
-  .checklist li::before{content:"✓";position:absolute;left:0;top:1px;font-family:var(--mono);font-size:.68rem;color:var(--accent-ink)}
-  .checklist b{color:var(--ink);font-weight:600}
-  .file-tree{list-style:none;margin:16px 0 0;padding:0;font-family:var(--mono);font-size:.72rem;color:var(--ink-soft);display:grid;gap:5px}
-  .file-tree b{color:var(--ink);font-weight:600}
-  .file-tree .tree{color:var(--accent-ink)}
-  .manual{margin-top:18px;border:1px solid var(--line-strong);background:var(--paper);padding:14px}
-  .manual summary{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center;list-style:none}
-  .manual summary::-webkit-details-marker{display:none}
-  .manual summary::after{content:"+";font-family:var(--mono);font-size:1rem;color:var(--accent-ink)}
-  .manual[open] summary::after{content:"−"}
-  .manual pre{margin:12px 0 0;background:var(--term);color:var(--term-text);padding:13px;font-size:.66rem;line-height:1.7;overflow-x:auto;border:1px solid var(--ink)}
-  .manual pre .dim{color:var(--term-muted)}
-  .manual pre .hl{color:var(--lime)}
-  .req-grid{display:grid;gap:8px;margin-top:14px}
-  .req{display:flex;gap:10px;align-items:baseline;font-size:.84rem;color:var(--ink-soft)}
-  .req b{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);flex:none;min-width:88px}
-
-  /* compare */
-  .compare-wrap{overflow-x:auto;border:1px solid var(--ink);background:var(--paper-2)}
-  table.compare{width:100%;border-collapse:collapse;font-size:.82rem;min-width:560px}
-  table.compare caption{caption-side:top;text-align:left;padding:12px 14px;font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
-  table.compare th,table.compare td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-  table.compare thead th{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
-  table.compare tbody th{font-weight:600;white-space:nowrap}
-  table.compare tr:last-child th,table.compare tr:last-child td{border-bottom:0}
-  table.compare tr.arena-row th,table.compare tr.arena-row td{background:rgba(200,245,96,.2);color:var(--ink)}
-  table.compare td{color:var(--ink-soft)}
-
-  /* faq */
-  .faq{display:grid;gap:10px}
-  .faq-group{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:18px 0 2px}
-  .faq details{border:1px solid var(--line-strong);background:var(--paper-2)}
-  .faq details[open]{border-color:var(--ink)}
-  .faq summary{
-    cursor:pointer;padding:14px 18px;font-weight:600;font-size:.92rem;
-    display:flex;justify-content:space-between;gap:16px;align-items:center;list-style:none;
-  }
-  .faq summary::-webkit-details-marker{display:none}
-  .faq summary::after{content:"+";font-family:var(--mono);font-size:1.15rem;color:var(--accent-ink);flex:none;font-weight:400}
-  .faq details[open] summary::after{content:"−"}
-  .faq details p{padding:0 18px 16px;font-size:.88rem;color:var(--ink-soft);max-width:80ch}
-  .faq details p code{font-family:var(--mono);font-size:.85em;background:rgba(22,19,12,.06);padding:1px 5px;border:1px solid var(--line)}
-
-  /* footer */
-  .site-foot{background:var(--ink);color:#c6bda9;padding:44px 0 30px}
-  .foot-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:flex-start}
-  .foot-brand{display:flex;align-items:center;gap:12px;color:var(--paper)}
-  .foot-brand .brand-mark{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-  .foot-brand .brand-name{color:var(--paper)}
-  .foot-brand .brand-sub{color:#c6bda9;border-color:rgba(243,238,226,.3);display:block}
-  .foot-links{display:flex;flex-wrap:wrap;gap:8px 20px;font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;max-width:640px}
-  .foot-links a{color:#c6bda9;text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
-  .foot-links a:hover{color:var(--paper);border-bottom-color:var(--lime)}
-  .foot-links a.star{color:var(--lime)}
-  .foot-bottom{
-    display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;margin-top:28px;padding-top:16px;
-    border-top:1px solid rgba(243,238,226,.18);
-    font-family:var(--mono);font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:#a99f8b;
-  }
-  .foot-bottom b{color:var(--paper);font-weight:600}
-</style>
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:90px}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+    body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(140,231,209,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(140,231,209,.035) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 78%)}
+    a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+    a:hover{color:var(--lime)}
+    button{font:inherit}
+    img,svg{max-width:100%}
+    ::selection{background:var(--lime);color:#0b1110}
+    :focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+    .wrap{width:min(var(--max),calc(100% - 40px));margin-inline:auto}
+    .skip{position:absolute;top:-60px;left:16px;z-index:100;background:var(--lime);color:#0b1110;padding:10px 14px;font-weight:800}
+    .skip:focus{top:12px}
+    .eyebrow{display:flex;align-items:center;gap:10px;color:var(--lime);font:700 .68rem/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase}
+    .eyebrow::before{content:"";width:24px;height:1px;background:var(--lime)}
+    .site-header{position:sticky;top:0;z-index:20;background:rgba(11,17,16,.88);backdrop-filter:blur(16px);border-bottom:1px solid rgba(140,231,209,.12)}
+    .header-inner{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+    .brand-mark{width:38px;height:38px;display:grid;place-items:center;background:var(--lime);color:#0b1110;font:900 1.25rem/1 var(--mono);clip-path:polygon(0 0,76% 0,100% 24%,100% 100%,0 100%)}
+    .brand-name{font-weight:850;letter-spacing:-.04em;font-size:1.12rem}
+    .brand-sub{display:block;color:var(--faint);font: .58rem/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+    .nav{display:flex;align-items:center;gap:24px}
+    .nav a{font:650 .7rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--muted)}
+    .nav a:hover{color:var(--lime)}
+    .nav .nav-cta{color:var(--bg);background:var(--lime);padding:12px 16px}
+    .nav .nav-cta:hover{color:var(--bg);background:#dcff9d}
+    .menu-toggle{display:none;border:1px solid var(--line);background:transparent;color:var(--ink);padding:10px 12px;font:700 .72rem var(--mono);text-transform:uppercase}
+    .hero{padding:86px 0 72px;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);align-items:center;gap:56px}
+    h1,h2,h3,p{margin-top:0}
+    h1{max-width:760px;margin:20px 0 22px;font:700 clamp(3.35rem,7vw,6.8rem)/.98 var(--serif);letter-spacing:-.065em}
+    h1 em{color:var(--lime);font-weight:500}
+    .hero-copy{max-width:640px;color:var(--muted);font-size:1.12rem}
+    .hero-copy strong{color:var(--ink);font-weight:700}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0 28px}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 19px;border:1px solid var(--lime);background:var(--lime);color:#0b1110;font:800 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;transition:transform .15s ease,background .15s ease}
+    .button:hover{transform:translateY(-2px);background:#ddffa0;color:#0b1110}
+    .button.secondary{background:transparent;border-color:var(--line);color:var(--ink)}
+    .button.secondary:hover{border-color:var(--cyan);color:var(--cyan);background:transparent}
+    .microcopy{color:var(--faint);font: .68rem/1.7 var(--mono)}
+    .microcopy a{color:var(--muted)}
+    .terminal{position:relative;padding:20px;background:linear-gradient(145deg,#17251f,#0d1512);border:1px solid #345243;box-shadow:0 26px 90px rgba(0,0,0,.36)}
+    .terminal::before{content:"";position:absolute;inset:-8px 8px 8px -8px;border:1px solid rgba(199,250,99,.25);z-index:-1}
+    .terminal-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--line);color:var(--faint);font: .62rem var(--mono);letter-spacing:.1em;text-transform:uppercase}
+    .lights{display:flex;gap:6px}.lights i{width:7px;height:7px;border-radius:50%;background:#547267}
+    .lights i:first-child{background:var(--orange)}.lights i:nth-child(2){background:var(--lime)}.lights i:nth-child(3){background:var(--cyan)}
+    .terminal-prompt{padding:18px 0 16px;color:var(--lime);font: .78rem/1.6 var(--mono)}
+    .terminal-prompt span{color:var(--muted)}
+    .score-head{display:flex;justify-content:space-between;color:var(--faint);font: .62rem var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:10px 0;border-bottom:1px solid var(--line)}
+    .score-row{display:grid;grid-template-columns:28px 1fr 56px;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(41,64,54,.65);font: .72rem var(--mono)}
+    .rank{color:var(--faint)}.score-name{color:#dbe8dd}.score-value{text-align:right;color:var(--muted)}
+    .score-row.winner .rank,.score-row.winner .score-value{color:var(--lime)}
+    .score-row.winner .score-name{color:var(--ink);font-weight:800}
+    .bar{height:3px;background:#24392f;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--lime)}
+    .terminal-foot{display:flex;justify-content:space-between;gap:12px;padding-top:16px;color:var(--faint);font: .6rem var(--mono);text-transform:uppercase;letter-spacing:.08em}
+    .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:28px;max-width:560px}
+    .hero-stat{padding:12px;background:var(--bg)}.hero-stat b{display:block;color:var(--ink);font:700 1.24rem var(--mono)}.hero-stat span{color:var(--faint);font: .58rem var(--mono);text-transform:uppercase;letter-spacing:.12em}
+    .section{padding:78px 0;border-top:1px solid var(--line)}
+    .section-head{display:grid;grid-template-columns:.7fr 1.3fr;gap:40px;align-items:start;margin-bottom:36px}
+    .section-kicker{color:var(--lime);font:700 .66rem var(--mono);letter-spacing:.14em;text-transform:uppercase}
+    h2{max-width:740px;margin:0;font:650 clamp(2.3rem,4.7vw,4.2rem)/1.04 var(--serif);letter-spacing:-.05em}
+    .section-intro{max-width:650px;margin:18px 0 0;color:var(--muted)}
+    .feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .feature{min-height:220px;padding:24px;background:var(--bg-soft);border:1px solid var(--line)}
+    .feature .number{color:var(--lime);font: .68rem var(--mono)}
+    .feature h3{margin:26px 0 8px;font:650 1.25rem var(--serif)}
+    .feature p{margin:0;color:var(--muted);font-size:.9rem}
+    .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:phase}
+    .phase{position:relative;padding:24px 18px 20px;background:var(--panel);border:1px solid var(--line);counter-increment:phase}
+    .phase::before{content:"0" counter(phase);color:var(--lime);font: .7rem var(--mono)}
+    .phase h3{margin:24px 0 8px;font:650 1.22rem var(--serif)}
+    .phase p{margin:0;color:var(--muted);font-size:.84rem}
+    .phase .phase-tag{display:inline-block;margin-top:20px;color:var(--cyan);font: .58rem var(--mono);letter-spacing:.1em;text-transform:uppercase}
+    .rubric{width:100%;border-collapse:collapse;background:var(--bg-soft);border:1px solid var(--line)}
+    .rubric th,.rubric td{padding:15px 18px;text-align:left;border-bottom:1px solid var(--line)}
+    .rubric th{color:var(--faint);font: .62rem var(--mono);letter-spacing:.1em;text-transform:uppercase}
+    .rubric td{color:var(--muted);font-size:.88rem}.rubric td:first-child{color:var(--ink);font-weight:700}
+    .weight{color:var(--lime)!important;font:800 1rem var(--mono);white-space:nowrap}
+    .results-layout{display:grid;grid-template-columns:1fr .72fr;gap:34px;align-items:center}
+    .result-table{width:100%;border-collapse:collapse;font: .72rem var(--mono);background:var(--bg-soft);border:1px solid var(--line)}
+    .result-table th,.result-table td{padding:13px 12px;text-align:left;border-bottom:1px solid var(--line)}
+    .result-table th{color:var(--faint);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase}
+    .result-table td{color:var(--muted)}.result-table tr:first-child td{color:var(--lime);font-weight:800}
+    .winner-card{padding:26px;background:linear-gradient(140deg,#1a2b20,#111b16);border:1px solid #3b5941}
+    .winner-card .label{color:var(--lime);font: .64rem var(--mono);letter-spacing:.13em;text-transform:uppercase}
+    .winner-card strong{display:block;margin:18px 0 6px;font:700 3rem/1 var(--mono);letter-spacing:-.08em}
+    .winner-card p{margin:0;color:var(--muted);font-size:.85rem}
+    .callout{margin-top:16px;padding:16px 18px;border-left:2px solid var(--orange);background:rgba(255,179,107,.06);color:var(--muted);font-size:.86rem}
+    .install-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .install-card{background:var(--bg-soft);border:1px solid var(--line);padding:22px}
+    .install-card h3{margin:0 0 4px;font:650 1.25rem var(--serif)}
+    .install-card p{margin:0 0 18px;color:var(--faint);font:.65rem var(--mono)}
+    .codebox{position:relative;padding:18px 70px 18px 16px;background:#060b09;border:1px solid #24382e;min-height:88px}
+    .codebox code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#d9f3ce;font: .72rem/1.65 var(--mono)}
+    .copy{position:absolute;top:10px;right:10px;border:1px solid #385342;background:transparent;color:var(--lime);padding:7px 9px;cursor:pointer;font: .58rem var(--mono);text-transform:uppercase}
+    .copy:hover{background:var(--lime);color:var(--bg)}
+    .install-note{margin-top:18px;color:var(--muted);font-size:.83rem}
+    .install-note strong{color:var(--ink)}
+    .detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .detail{padding:22px;background:var(--bg-soft);border:1px solid var(--line)}
+    .detail h3{margin:0 0 8px;font:650 1.15rem var(--serif)}
+    .detail p{margin:0;color:var(--muted);font-size:.85rem}
+    .faq{max-width:880px;border-top:1px solid var(--line)}
+    .faq details{border-bottom:1px solid var(--line);padding:18px 0}
+    .faq summary{cursor:pointer;list-style:none;color:var(--ink);font-weight:700}
+    .faq summary::-webkit-details-marker{display:none}
+    .faq summary::after{content:"+";float:right;color:var(--lime);font: .95rem var(--mono)}
+    .faq details[open] summary::after{content:"−"}
+    .faq details p{max-width:760px;margin:12px 32px 0 0;color:var(--muted);font-size:.88rem}
+    .final-cta{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:34px;background:var(--lime);color:#0b1110}
+    .final-cta h2{max-width:620px;font-size:clamp(2rem,4vw,3.2rem)}
+    .final-cta p{margin:10px 0 0;color:#385020;font-size:.88rem}
+    .final-cta .button{flex:none;background:#0b1110;border-color:#0b1110;color:var(--lime)}
+    .final-cta .button:hover{background:#1b2a16}
+    footer{padding:34px 0 44px;color:var(--faint);font: .65rem/1.8 var(--mono)}
+    .footer-inner{display:flex;justify-content:space-between;flex-wrap:wrap;gap:18px}
+    .footer-links{display:flex;flex-wrap:wrap;gap:16px}
+    .footer-links a{color:var(--muted)}
+    @media(max-width:900px){
+      .hero{grid-template-columns:1fr;gap:38px;padding-top:64px}.terminal{max-width:680px}
+      .section-head{grid-template-columns:1fr;gap:16px}.flow{grid-template-columns:repeat(2,1fr)}
+      .results-layout{grid-template-columns:1fr}.winner-card{max-width:none}
+    }
+    @media(max-width:680px){
+      .wrap{width:min(var(--max),calc(100% - 28px))}
+      .header-inner{min-height:66px}.menu-toggle{display:block}
+      .nav{display:none;position:absolute;left:0;right:0;top:100%;padding:16px 20px 20px;background:#0b1110;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:18px}
+      .nav.open{display:flex}.nav .nav-cta{text-align:center}
+      .hero{padding:52px 0 48px}h1{font-size:clamp(3.3rem,15vw,5rem)}
+      .hero-copy{font-size:1rem}.hero-stats{max-width:none}
+      .section{padding:58px 0}.feature-grid,.install-grid,.detail-grid{grid-template-columns:1fr}
+      .flow{grid-template-columns:1fr 1fr}.phase{padding:18px 14px}.phase h3{margin-top:18px}
+      .final-cta{align-items:flex-start;flex-direction:column;padding:26px}
+      .result-table th,.result-table td{padding:10px 8px;font-size:.65rem}
+    }
+    @media(max-width:400px){.flow{grid-template-columns:1fr}.hero-stats{grid-template-columns:1fr 1fr}.hero-stat:last-child{grid-column:span 2}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+  </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-
-<header class="site-head wrap">
-  <a class="brand" href="#top" aria-label="Arena home">
-    <span class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="16" cy="16" r="13.4" stroke="currentColor" stroke-width="1.3"/>
-        <circle cx="16" cy="4" r="1.7" fill="currentColor"/>
-        <circle cx="27.4" cy="12.3" r="1.7" fill="currentColor"/>
-        <circle cx="23" cy="25.7" r="1.7" fill="currentColor"/>
-        <circle cx="9" cy="25.7" r="1.7" fill="currentColor"/>
-        <circle cx="4.6" cy="12.3" r="1.7" fill="currentColor"/>
-        <path d="M16 9.5 21.6 19.2H10.4Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
-        <circle cx="16" cy="16" r="2.2" fill="currentColor"/>
-      </svg>
-    </span>
-    <span class="brand-name">Arena</span>
-    <span class="brand-sub">OpenCode Talent Show</span>
-  </a>
-  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">Menu</button>
-  <nav class="site-nav" id="site-nav" aria-label="Main">
-    <a href="#format">Format</a>
-    <a href="#workflow">Workflow</a>
-    <a href="#scoring">Scoring</a>
-    <a href="#install">Install</a>
-    <a href="#faq">FAQ</a>
-    <a class="nav-ext" href="https://github.com/m7eclaude-dot/opencode-talent-show" target="_blank" rel="noopener">GitHub ↗</a>
-  </nav>
-</header>
-
-<main id="main">
-  <span id="top"></span>
-
-  <!-- ================= 1 · HERO ================= -->
-  <section class="hero wrap" aria-labelledby="hero-title">
-    <div>
-      <p class="kicker"><span class="dot" aria-hidden="true"></span>OpenCode skill · /arena command</p>
-      <h1 id="hero-title">
-        <span class="line">Five build.</span>
-        <span class="line">Three judge.</span>
-        <span class="line"><em>One wins.</em></span>
-      </h1>
-      <p class="lede">
-        Arena runs <strong>5 independent candidate subagents</strong> on one brief, has
-        <strong>3 independent judges</strong> score every candidate from <strong>0.00 to 10.00</strong>
-        with two decimals, and delivers the highest mean.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#install">
-          Install Arena
-          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>
-        </a>
-        <a class="btn btn-ghost" href="#workflow">See the workflow</a>
-      </div>
-      <p class="hero-meta">
-        <span><b>5</b> candidates</span>
-        <span><b>3</b> judges</span>
-        <span><b>2</b> decimals</span>
-        <span><b>1</b> winner</span>
-      </p>
-    </div>
-
-    <figure class="terminal" aria-labelledby="replay-title">
-      <div class="term-bar">
-        <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="term-title" id="replay-title">/arena · replay</span>
-        <span class="term-badge">20 s · hover to pause</span>
-      </div>
-      <pre class="replay" id="replay" aria-hidden="true"><span class="rline r-cmd">$ /arena Build a pricing page for a CLI tool. Three tiers.</span>
-<span class="rline r-phase">phase 4 · tally</span>
-<span class="rline r-score">  candidate-1  9.26/10  ← winner</span>
-<span class="rline r-ok">  ✓ RESULTS.md written · winner delivered</span></pre>
-      <figcaption class="term-foot">
-        <span><b>Replay</b> of an /arena run: brief, 5 candidates, design research, 3 judges, tally.</span>
-        <span>Illustrative · not a live run</span>
-      </figcaption>
-    </figure>
-  </section>
-
-  <!-- ================= band ================= -->
-  <div class="band">
-    <div class="wrap band-inner" role="group" aria-label="Arena format: five candidates build, three judges score, one winner is delivered">
-      <div class="band-item"><b>5</b><span>Candidates build in isolation</span></div>
-      <span class="band-arrow" aria-hidden="true">→</span>
-      <div class="band-item"><b>3</b><span>Judges score independently</span></div>
-      <span class="band-arrow" aria-hidden="true">→</span>
-      <div class="band-item"><b>1</b><span>Winner by highest mean</span></div>
-      <p class="band-note">
-        <span><b>Scale</b> 0.00–10.00</span>
-        <span><b>Precision</b> two decimals</span>
-        <span><b>Research</b> 3 conditional</span>
-      </p>
-    </div>
-  </div>
-
-  <!-- ================= 2 · FORMAT ================= -->
-  <section class="section wrap" id="format" aria-labelledby="format-title">
-    <div class="sec-head">
-      <div class="sec-top"><span class="sec-num">01</span><span class="sec-kicker">The format</span><span class="sec-rule" aria-hidden="true"></span></div>
-      <h2 id="format-title">One answer is a sample of one.</h2>
-      <p class="sec-sub">Arena turns a single guess into a five-way competition with three independent verdicts and a written trail.</p>
-    </div>
-    <div class="ledger">
-      <article class="entry">
-        <span class="entry-num" aria-hidden="true">01</span>
-        <div>
-          <h3>True isolation</h3>
-          <p>Each candidate solves the whole brief in its own directory or git worktree. No peeking, no shared state, no anchoring.</p>
-        </div>
-      </article>
-      <article class="entry">
-        <span class="entry-num" aria-hidden="true">02</span>
-        <div>
-          <h3>Weighted rubric</h3>
-          <p>Judges score five criteria that add to 100%: correctness 35, completeness 20, craft 25, robustness 10, evidence 10.</p>
-        </div>
-      </article>
-      <article class="entry">
-        <span class="entry-num" aria-hidden="true">03</span>
-        <div>
-          <h3>Blind decimal judging</h3>
-          <p>Three judges score independently, so one harsh or generous judge cannot decide alone. Disagreement shows as spread.</p>
-        </div>
-      </article>
-      <article class="entry">
-        <span class="entry-num" aria-hidden="true">04</span>
-        <div>
-          <h3>Evidence, not opinions</h3>
-          <p>Judges verify claims: read the files, run the tests and builds, check the acceptance list, cite path:line or output.</p>
-        </div>
-      </article>
-      <article class="entry">
-        <span class="entry-num" aria-hidden="true">05</span>
-        <div>
-          <h3>Design benchmark mode</h3>
-          <p>Landing pages and design choices add 3 researchers who find a big successful real-world reference online.</p>
-        </div>
-      </article>
-      <article class="entry">
-        <span class="entry-num" aria-hidden="true">06</span>
-        <div>
-          <h3>One-command install</h3>
-          <p>One PowerShell or curl line installs the skill, the slash command, three agents, and GitHub CLI.</p>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <!-- ================= 3 · WORKFLOW ================= -->
-  <section class="section wrap" id="workflow" aria-labelledby="workflow-title">
-    <div class="sec-head">
-      <div class="sec-top"><span class="sec-num">02</span><span class="sec-kicker">Workflow</span><span class="sec-rule" aria-hidden="true"></span></div>
-      <h2 id="workflow-title">One brief. Five attempts. Three verdicts.</h2>
-      <p class="sec-sub">Phases run in order. Calls inside a phase run in parallel. Every file stays under <code>.arena/&lt;run-id&gt;/</code>.</p>
-    </div>
-    <ol class="timeline">
-      <li class="phase">
-        <div class="phase-marker" aria-hidden="true">0</div>
-        <div class="phase-body">
-          <div class="phase-meta"><span class="phase-tag">Setup</span><span class="phase-count">every run</span></div>
-          <h3>Brief, checklist, isolation</h3>
-          <p>The agent writes <code>BRIEF.md</code> with the request verbatim, constraints, an acceptance checklist, and a research flag. Each candidate gets its own output path or git worktree.</p>
-        </div>
-      </li>
-      <li class="phase">
-        <div class="phase-marker" aria-hidden="true">1</div>
-        <div class="phase-body">
-          <div class="phase-meta"><span class="phase-tag">5 parallel</span><span class="phase-count">arena-worker × 5</span></div>
-          <h3>Five candidates build</h3>
-          <p>Five <code>arena-worker</code> subagents solve the same brief in isolation. Each verifies its own work and returns artifact paths, test results, and assumptions.</p>
-        </div>
-      </li>
-      <li class="phase conditional">
-        <div class="phase-marker" aria-hidden="true">2</div>
-        <div class="phase-body">
-          <div class="phase-meta"><span class="phase-tag">Design only</span><span class="phase-count">arena-researcher × 3 · conditional</span></div>
-          <h3>Three researchers benchmark</h3>
-          <p>Only for landing pages or design choices: three <code>arena-researcher</code> subagents find a big successful real-world reference online, validate the URLs, and extract checkable criteria for their paired judge.</p>
-        </div>
-      </li>
-      <li class="phase">
-        <div class="phase-marker" aria-hidden="true">3</div>
-        <div class="phase-body">
-          <div class="phase-meta"><span class="phase-tag">3 parallel</span><span class="phase-count">arena-judge × 3</span></div>
-          <h3>Three judges score</h3>
-          <p>Three <code>arena-judge</code> subagents inspect all five candidates, verify claims, check acceptance items, and score every candidate <code>X.XX/10</code> with cited evidence.</p>
-        </div>
-      </li>
-      <li class="phase">
-        <div class="phase-marker" aria-hidden="true">4</div>
-        <div class="phase-body">
-          <div class="phase-meta"><span class="phase-tag">Tally</span><span class="phase-count">RESULTS.md + winner</span></div>
-          <h3>Tally, results file, winner</h3>
-          <p>Arena takes the mean of the three judge scores per candidate, rounded to two decimals. It writes <code>RESULTS.md</code> with the score table, winner rationale, and judge agreement note, then delivers the winning result.</p>
-        </div>
-      </li>
-    </ol>
-    <div class="note-box">
-      <b>When something fails.</b> A failed or timed-out worker is retried once. If it still fails, the run records <code>candidate-N/FAILED.md</code> and continues with the rest. Malformed judge output is retried once with a format reminder. Retries are capped, so a run always terminates.
-    </div>
-  </section>
-
-  <!-- ================= 4 · SCORING ================= -->
-  <section class="section wrap" id="scoring" aria-labelledby="scoring-title">
-    <div class="sec-head">
-      <div class="sec-top"><span class="sec-num">03</span><span class="sec-kicker">Scoring</span><span class="sec-rule" aria-hidden="true"></span></div>
-      <h2 id="scoring-title">Decimal scores, not vibes.</h2>
-      <p class="sec-sub">Every judge fills the same rubric. Scores must use the real spread of the scale: no default 7.x, no coarse labels, no integers only.</p>
-    </div>
-
-    <div class="score-grid">
-      <div class="panel">
-        <div class="panel-title"><h3>Rubric weights</h3><span>Sum 100%</span></div>
-        <p class="panel-note">Each criterion gets a 0.00–10.00 sub-score. The overall score is the weighted sum, written as X.XX/10.</p>
-        <ul class="rubric">
-          <li>
-            <div class="rubric-top"><span>Requirements &amp; correctness</span><span class="rubric-pct">35%</span></div>
-            <div class="bar" aria-hidden="true"><span class="bar-fill" style="width:100%"></span></div>
-          </li>
-          <li>
-            <div class="rubric-top"><span>Completeness</span><span class="rubric-pct">20%</span></div>
-            <div class="bar" aria-hidden="true"><span class="bar-fill" style="width:57.1%"></span></div>
-          </li>
-          <li>
-            <div class="rubric-top"><span>Craft &amp; quality</span><span class="rubric-pct">25%</span></div>
-            <div class="bar" aria-hidden="true"><span class="bar-fill" style="width:71.4%"></span></div>
-          </li>
-          <li>
-            <div class="rubric-top"><span>Robustness</span><span class="rubric-pct">10%</span></div>
-            <div class="bar" aria-hidden="true"><span class="bar-fill" style="width:28.6%"></span></div>
-          </li>
-          <li>
-            <div class="rubric-top"><span>Evidence &amp; verification</span><span class="rubric-pct">10%</span></div>
-            <div class="bar" aria-hidden="true"><span class="bar-fill" style="width:28.6%"></span></div>
-          </li>
-        </ul>
-      </div>
-
-      <div class="panel">
-        <div class="panel-title"><h3>Scale anchors</h3><span>0.00–10.00</span></div>
-        <p class="panel-note">What a number means. Judges must justify the band they choose.</p>
-        <ul class="scale">
-          <li class="s-exc"><span class="scale-range">9.00–10.00</span><span class="scale-label">Exceptional</span></li>
-          <li class="s-strong"><span class="scale-range">7.00–8.99</span><span class="scale-label">Strong</span></li>
-          <li class="s-ok"><span class="scale-range">5.00–6.99</span><span class="scale-label">Acceptable</span></li>
-          <li class="s-weak"><span class="scale-range">3.00–4.99</span><span class="scale-label">Weak</span></li>
-          <li class="s-broken"><span class="scale-range">0.00–2.99</span><span class="scale-label">Broken or fails the task</span></li>
-        </ul>
-        <p class="scale-anchor">Tie-break · <b>median</b>, then <b>minimum</b>, then one fresh blind judge</p>
-      </div>
-    </div>
-
-    <div class="worked">
-      <div>
-        <h3>Worked example: the weighted sum</h3>
-        <p>A judge gives one candidate these sub-scores. Multiply each by its weight, then add. The result is the candidate's overall score from that judge.</p>
-        <p class="p-note" style="margin-top:10px;font-family:var(--mono);font-size:.66rem;color:var(--muted)">0.35·req + 0.20·complete + 0.25·craft + 0.10·robust + 0.10·evidence</p>
-      </div>
-      <pre><span class="dim">sub-scores → weighted</span>
-req      9.50 × 0.35 = <span class="hl">3.325</span>
-complete 9.00 × 0.20 = <span class="hl">1.800</span>
-craft    8.90 × 0.25 = <span class="hl">2.225</span>
-robust   9.10 × 0.10 = <span class="hl">0.910</span>
-evidence 9.20 × 0.10 = <span class="hl">0.920</span>
-<span class="dim">─────────────────────────</span>
-total               = <span class="hl">9.180  →  9.18/10</span></pre>
-    </div>
-  </section>
-
-  <!-- ================= 5 · REAL RUN ================= -->
-  <section class="section wrap" id="real-run" aria-labelledby="run-title">
-    <div class="sec-head">
-      <div class="sec-top"><span class="sec-num">04</span><span class="sec-kicker">Real run</span><span class="sec-rule" aria-hidden="true"></span></div>
-      <h2 id="run-title">This site was picked by Arena.</h2>
-      <p class="sec-sub">Five candidates rebuilt this landing page. Three judges scored them. These are the actual numbers from run <code>20261219-172030-7c31</code>.</p>
-    </div>
-    <div class="run-panel">
-      <div class="table-scroll">
-        <table class="data">
-          <caption>Real Arena tally from the redesign of this page. Mean is the average of J1, J2 and J3, rounded to two decimals.</caption>
-          <thead>
-            <tr><th scope="col">Candidate</th><th scope="col">J1</th><th scope="col">J2</th><th scope="col">J3</th><th scope="col">Mean</th></tr>
-          </thead>
-          <tbody>
-            <tr class="winner"><td>candidate-1 · winner</td><td>9.46</td><td>9.13</td><td>9.20</td><td>9.26/10</td></tr>
-            <tr><td>candidate-2</td><td>9.48</td><td>9.06</td><td>9.15</td><td>9.23</td></tr>
-            <tr><td>candidate-5</td><td>9.47</td><td>8.91</td><td>9.10</td><td>9.16</td></tr>
-            <tr><td>candidate-3</td><td>9.56</td><td>8.87</td><td>8.89</td><td>9.11</td></tr>
-            <tr><td>candidate-4</td><td>8.93</td><td>8.33</td><td>8.35</td><td>8.54</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="run-foot">
-        <span>Top two were <b>0.03</b> apart. Arena flags any gap under <b>0.25</b> as a close race, and any judge spread above <b>2.00</b>, so this one counts as close even though candidate-1 won.</span>
-        <a href="examples/sample-run/RESULTS.md">Full run report: examples/sample-run/RESULTS.md</a>
-      </div>
-      <p style="margin-top:12px"><span class="flag">Close race · 0.03 &lt; 0.25</span></p>
-    </div>
-  </section>
-
-  <!-- ================= 6 · AGENTS ================= -->
-  <section class="section wrap" id="agents" aria-labelledby="agents-title">
-    <div class="sec-head">
-      <div class="sec-top"><span class="sec-num">05</span><span class="sec-kicker">Agents</span><span class="sec-rule" aria-hidden="true"></span></div>
-      <h2 id="agents-title">Three presets. Fixed headcount.</h2>
-      <p class="sec-sub">Installed as OpenCode subagent presets. The skill falls back to <code>general</code> subagents if the presets are not loaded.</p>
-    </div>
-    <div class="agents">
-      <article class="agent">
-        <div class="agent-head">
-          <span class="agent-name">arena-worker</span>
-          <span class="agent-count">×5</span>
-        </div>
-        <p class="agent-role">Candidate solver</p>
-        <p class="agent-desc">Solves the full brief in isolation, verifies its own work, and returns a compact receipt for the judges.</p>
-        <ul>
-          <li>Works only in its assigned output path</li>
-          <li>No subagents, no questions</li>
-          <li>Returns summary, artifacts, verification, assumptions</li>
-        </ul>
-      </article>
-      <article class="agent judge">
-        <div class="agent-head">
-          <span class="agent-name">arena-judge</span>
-          <span class="agent-count">×3</span>
-        </div>
-        <p class="agent-role">Independent scorer</p>
-        <p class="agent-desc">Inspects all five candidates, verifies claims, fills the weighted rubric, and ranks by decimal score.</p>
-        <ul>
-          <li>Never consults another judge</li>
-          <li>Two-decimal scores with cited evidence</li>
-          <li>Uses the reference benchmark when supplied</li>
-        </ul>
-      </article>
-      <article class="agent researcher">
-        <div class="agent-head">
-          <span class="agent-name">arena-researcher</span>
-          <span class="agent-count">×3</span>
-        </div>
-        <p class="agent-role">Conditional · design tasks only</p>
-        <p class="agent-desc">Design benchmark researcher, paired one-to-one with judges for landing-page and design-choice tasks.</p>
-        <ul>
-          <li>Finds a big successful real-world reference</li>
-          <li>Validates URLs, never invents metrics</li>
-          <li>Returns criteria and a judge checklist</li>
-        </ul>
-      </article>
-    </div>
-  </section>
-
-  <!-- ================= 7 · WHEN TO USE ================= -->
-  <section class="section wrap" id="when" aria-labelledby="when-title">
-    <div class="sec-head">
-      <div class="sec-top"><span class="sec-num">06</span><span class="sec-kicker">Fit</span><span class="sec-rule" aria-hidden="true"></span></div>
-      <h2 id="when-title">Use it when the answer space is wide.</h2>
-      <p class="sec-sub">Arena pays for itself when there are many good answers and quality matters. It is overhead when there is exactly one answer.</p>
-    </div>
-    <div class="two-col">
-      <div class="use-card">
-        <span class="mono-label">Use Arena for</span>
-        <h3>Wide, high-stakes work</h3>
-        <ul>
-          <li>Open-ended builds: a page, an app, a feature with many valid shapes</li>
-          <li>Design and layout choices where taste decides</li>
-          <li>Copy, naming, and messaging where several drafts compete</li>
-          <li>Architecture decisions with real trade-offs</li>
-          <li>Any high-stakes deliverable where one shot is not enough</li>
-        </ul>
-      </div>
-      <div class="use-card skip-card">
-        <span class="mono-label">Skip Arena for</span>
-        <h3>Narrow, cheap, or fixed work</h3>
-        <ul>
-          <li>Lookups and fact checks</li>
-          <li>Single-answer math or a known algorithm</li>
-          <li>One-file fixes with an obvious scope</li>
-          <li>Mechanical edits, typos, renames</li>
-          <li>When you already want one specific approach and nothing else</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= 8 · EXAMPLE BRIEFS ================= -->
-  <section class="section wrap" id="examples" aria-labelledby="examples-title">
-    <div class="sec-head">
-      <div class="sec-top"><span class="sec-num">07</span><span class="sec-kicker">Example briefs</span><span class="sec-rule" aria-hidden="true"></span></div>
-      <h2 id="examples-title">Six prompts worth five attempts.</h2>
-      <p class="sec-sub">Paste any of these after <code>/arena</code>. Each one has more than one good answer, which is exactly when the competition helps.</p>
-    </div>
-    <div class="cmd-grid">
-      <div class="cmd-card">
-        <div class="cmd-head"><span><b>Brief 01</b> · build</span><button class="copy-btn" type="button" data-copy-target="ex-1" aria-label="Copy brief 1">Copy</button></div>
-        <div class="cmd-body"><span class="prompt" aria-hidden="true">&gt;</span><code class="cmd" id="ex-1">/arena Build a pricing page for a CLI tool. Three tiers.</code></div>
-        <div class="cmd-note">Five layouts, judged on clarity and trust</div>
-      </div>
-      <div class="cmd-card">
-        <div class="cmd-head"><span><b>Brief 02</b> · architecture</span><button class="copy-btn" type="button" data-copy-target="ex-2" aria-label="Copy brief 2">Copy</button></div>
-        <div class="cmd-body"><span class="prompt" aria-hidden="true">&gt;</span><code class="cmd" id="ex-2">/arena Compare three architectures for a realtime chat backend and pick one.</code></div>
-        <div class="cmd-note">Trade-offs scored, not guessed</div>
-      </div>
-      <div class="cmd-card">
-        <div class="cmd-head"><span><b>Brief 03</b> · copy</span><button class="copy-btn" type="button" data-copy-target="ex-3" aria-label="Copy brief 3">Copy</button></div>
-        <div class="cmd-body"><span class="prompt" aria-hidden="true">&gt;</span><code class="cmd" id="ex-3">/arena Write launch copy for a developer tool in three tones, then choose the best.</code></div>
-        <div class="cmd-note">Five drafts, one judged winner</div>
-      </div>
-      <div class="cmd-card">
-        <div class="cmd-head"><span><b>Brief 04</b> · docs</span><button class="copy-btn" type="button" data-copy-target="ex-4" aria-label="Copy brief 4">Copy</button></div>
-        <div class="cmd-body"><span class="prompt" aria-hidden="true">&gt;</span><code class="cmd" id="ex-4">/arena Redesign this README for clarity and decide the best structure.</code></div>
-        <div class="cmd-note">Design choice → researchers join</div>
-      </div>
-      <div class="cmd-card">
-        <div class="cmd-head"><span><b>Brief 05</b> · code</span><button class="copy-btn" type="button" data-copy-target="ex-5" aria-label="Copy brief 5">Copy</button></div>
-        <div class="cmd-body"><span class="prompt" aria-hidden="true">&gt;</span><code class="cmd" id="ex-5">/arena Solve this problem five ways and judge the fastest correct solution: longest palindromic substring.</code></div>
-        <div class="cmd-note">Correctness first, then speed</div>
-      </div>
-      <div class="cmd-card">
-        <div class="cmd-head"><span><b>Brief 06</b> · design</span><button class="copy-btn" type="button" data-copy-target="ex-6" aria-label="Copy brief 6">Copy</button></div>
-        <div class="cmd-body"><span class="prompt" aria-hidden="true">&gt;</span><code class="cmd" id="ex-6">/arena Choose the best color system for a dark editorial landing page.</code></div>
-        <div class="cmd-note">Design choice → benchmark mode</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= 9 · COST & TIME ================= -->
-  <section class="section wrap" id="cost" aria-labelledby="cost-title">
-    <div class="sec-head">
-      <div class="sec-top"><span class="sec-num">08</span><span class="sec-kicker">Cost &amp; time</span><span class="sec-rule" aria-hidden="true"></span></div>
-      <h2 id="cost-title">Count the agent runs before you start.</h2>
-      <p class="sec-sub">Every phase is real model work. Here are the exact counts, with no invented prices.</p>
-    </div>
-    <div class="cost-grid">
-      <div class="cost-card">
-        <div class="big">8<small>agent runs</small></div>
-        <p>A standard task: 5 candidate workers + 3 judges.</p>
-      </div>
-      <div class="cost-card">
-        <div class="big">11<small>agent runs</small></div>
-        <p>A design task: 5 workers + 3 researchers + 3 judges, because landing-page and design-choice tasks add benchmark research.</p>
-      </div>
-      <div class="cost-card">
-        <div class="big">+1<small>possible extra judge</small></div>
-        <p>Only when the tally is tied after median and minimum: one fresh blind judge scores the tied candidates.</p>
-      </div>
-    </div>
-    <p class="cost-note">
-      A failed worker, judge, or researcher is retried once, so a run can add retries on top of these counts.
-      Arena does not estimate dollars, tokens, or wall-clock time: model prices and speed change and vary by provider.
-      Check your provider's usage dashboard after the run.
-    </p>
-  </section>
-
-  <!-- ================= 10 · LIMITATIONS ================= -->
-  <section class="section wrap" id="limits" aria-labelledby="limits-title">
-    <div class="sec-head">
-      <div class="sec-top"><span class="sec-num">09</span><span class="sec-kicker">Limitations</span><span class="sec-rule" aria-hidden="true"></span></div>
-      <h2 id="limits-title">What Arena does not promise.</h2>
-      <p class="sec-sub">A competition of samples is still samples. These are the honest limits.</p>
-    </div>
-    <ol class="limits">
-      <li><span><b>Correlated blind spots.</b> Judges are likely the same model as the candidates, so they can share the same mistakes.</span></li>
-      <li><span><b>Style bias.</b> LLM judges can favor verbose or polished work over the actually correct answer.</span></li>
-      <li><span><b>Clustered scores.</b> Scores can bunch together, so small gaps are noise, not proof of quality.</span></li>
-      <li><span><b>Filesystem isolation only.</b> Candidates are separated by directories or worktrees, not by a sandbox or permissions boundary.</span></li>
-      <li><span><b>No replacement for review.</b> For high-stakes work, a human must still review the winner before shipping.</span></li>
-    </ol>
-  </section>
-
-  <!-- ================= 11 · INSTALL ================= -->
-  <section class="section wrap" id="install" aria-labelledby="install-title">
-    <div class="sec-head">
-      <div class="sec-top"><span class="sec-num">10</span><span class="sec-kicker">Install</span><span class="sec-rule" aria-hidden="true"></span></div>
-      <h2 id="install-title">One command. Skill, agents, command, gh.</h2>
-      <p class="sec-sub">The installer downloads the latest files from this site into your OpenCode config, then installs GitHub CLI when it is missing.</p>
-    </div>
-
-    <div class="install-grid">
-      <div>
-        <div class="tabs" role="tablist" aria-label="Install shell">
-          <button class="tab" id="tab-win" type="button" role="tab" aria-selected="true" aria-controls="panel-win" tabindex="0" data-tab="win">Windows · PowerShell</button>
-          <button class="tab" id="tab-unix" type="button" role="tab" aria-selected="false" aria-controls="panel-unix" tabindex="-1" data-tab="unix">macOS / Linux · bash</button>
-        </div>
-        <div class="install-panel-box">
-          <div id="panel-win" role="tabpanel" aria-labelledby="tab-win" tabindex="0">
-            <div class="cmd-row">
-              <span class="prompt" aria-hidden="true">$</span>
-              <code class="cmd" id="cmd-ps">irm https://m7eclaude-dot.github.io/opencode-talent-show/install.ps1 | iex</code>
-              <button class="copy-btn" type="button" data-copy-target="cmd-ps" aria-label="Copy the Windows install command">Copy</button>
-            </div>
-            <div class="trust-links">
-              <a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/install.ps1" target="_blank" rel="noopener">Read install.ps1 before you run ↗</a>
-            </div>
-            <div class="checksum">
-              <span class="mono-label"><span>SHA-256 · install.ps1</span><span>v1.0.0</span></span>
-              <code>10f30bb9333e7a05c59002058521b8dd64d9879b7610a717ba97b444643291d6</code>
-            </div>
-          </div>
-          <div id="panel-unix" role="tabpanel" aria-labelledby="tab-unix" tabindex="0">
-            <div class="cmd-row">
-              <span class="prompt" aria-hidden="true">$</span>
-              <code class="cmd" id="cmd-sh">curl -fsSL https://m7eclaude-dot.github.io/opencode-talent-show/install.sh | bash</code>
-              <button class="copy-btn" type="button" data-copy-target="cmd-sh" aria-label="Copy the macOS and Linux install command">Copy</button>
-            </div>
-            <div class="trust-links">
-              <a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/install.sh" target="_blank" rel="noopener">Read install.sh before you run ↗</a>
-            </div>
-            <div class="checksum">
-              <span class="mono-label"><span>SHA-256 · install.sh</span><span>v1.0.0</span></span>
-              <code>906f2a458f1e414f0c31412927e01d734de2d31e0d770b52d245c8e2e387afd3</code>
-            </div>
-          </div>
-
-          <details class="manual">
-            <summary>Manual install: clone and copy</summary>
-            <pre><span class="dim"># 1 · clone</span>
-git clone https://github.com/m7eclaude-dot/opencode-talent-show.git
-cd opencode-talent-show
-
-<span class="dim"># 2 · pick your config dir (defaults shown)</span>
-<span class="dim">#    Windows:   %USERPROFILE%\.config\opencode</span>
-<span class="dim">#    macOS/Linux: ~/.config/opencode</span>
-<span class="dim">#    override: OPENCODE_CONFIG_DIR or XDG_CONFIG_HOME</span>
-
-<span class="dim"># 3 · copy (bash/zsh)</span>
-cfg="${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}"
-mkdir -p "$cfg/skills/arena" "$cfg/commands" "$cfg/agents"
-cp files/skills/arena/SKILL.md files/skills/arena/README.md "$cfg/skills/arena/"
-cp files/commands/arena.md "$cfg/commands/"
-cp files/agents/arena-worker.md files/agents/arena-judge.md \
-   files/agents/arena-researcher.md "$cfg/agents/"
-
-<span class="dim"># 3b · or in PowerShell</span>
-$cfg = "$env:USERPROFILE\.config\opencode"
-New-Item -ItemType Directory -Force "$cfg\skills\arena","$cfg\commands","$cfg\agents" | Out-Null
-Copy-Item files\skills\arena\* "$cfg\skills\arena\"
-Copy-Item files\commands\arena.md "$cfg\commands\"
-Copy-Item files\agents\arena-*.md "$cfg\agents\"</pre>
-          </details>
-        </div>
-
-        <div class="req-grid">
-          <p class="req"><b>Requires</b><span>OpenCode with subagent support</span></p>
-          <p class="req"><b>Requires</b><span>git, for worktree isolation</span></p>
-          <p class="req"><b>Requires</b><span>PowerShell 5+ or bash/zsh</span></p>
-        </div>
-        <p style="margin-top:14px;font-size:.84rem;color:var(--ink-soft)"><b>Update:</b> re-run the installer. <b>Uninstall:</b> see <a href="UNINSTALL.md" style="color:inherit;text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:2px;text-underline-offset:3px">UNINSTALL.md</a> for every file to delete.</p>
-      </div>
-
-      <div class="panel">
-        <h3 style="font-size:1.16rem;margin-bottom:10px">What gets written, and why</h3>
-        <ul class="checklist">
-          <li><b>Six files, nothing else</b> into your OpenCode config: the skill, the command, and three agent presets.</li>
-          <li><b>GitHub CLI</b> is installed because Arena runs usually start from a GitHub repo: <code>gh</code> handles auth for clone, push, and pull requests.</li>
-          <li><b>Never logs you in.</b> It only prints a <code>gh auth login</code> hint when no session exists.</li>
-          <li><b>Raw fallback:</b> if the Pages download fails, it retries from raw GitHub.</li>
-          <li><b>No settings files touched.</b> Your existing skills and config stay as they are.</li>
-        </ul>
-        <ul class="file-tree">
-          <li><b>Config dir</b> · <code>~/.config/opencode</code></li>
-          <li><span class="tree">├─</span> skills/arena/ · SKILL.md · README.md</li>
-          <li><span class="tree">├─</span> commands/ · arena.md</li>
-          <li><span class="tree">└─</span> agents/ · arena-worker.md · arena-judge.md · arena-researcher.md</li>
-        </ul>
-        <p class="panel-note" style="margin-top:16px;margin-bottom:0">Honors <code>OPENCODE_CONFIG_DIR</code> and <code>XDG_CONFIG_HOME</code>. On Windows, use PowerShell 5 or newer.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= 12 · WHY ARENA ================= -->
-  <section class="section wrap" id="why" aria-labelledby="why-title">
-    <div class="sec-head">
-      <div class="sec-top"><span class="sec-num">11</span><span class="sec-kicker">Why Arena</span><span class="sec-rule" aria-hidden="true"></span></div>
-      <h2 id="why-title">Why not just rerun it five times?</h2>
-      <p class="sec-sub">Because five outputs are not five verdicts. The judging and the trail are the product.</p>
-    </div>
-    <div class="compare-wrap">
-      <table class="compare">
-        <caption>Single attempt vs best-of-5 self-pick vs Arena</caption>
-        <thead>
-          <tr><th scope="col">Approach</th><th scope="col">Isolation</th><th scope="col">Who decides</th><th scope="col">Audit trail</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Single attempt</th>
-            <td>None needed</td>
-            <td>You, from one sample</td>
-            <td>Just the output</td>
-          </tr>
-          <tr>
-            <th scope="row">Rerun 5 times, pick your favorite</th>
-            <td>Usually none, or ad hoc</td>
-            <td>You, by gut feel</td>
-            <td>Five outputs, no scores</td>
-          </tr>
-          <tr class="arena-row">
-            <th scope="row">Arena</th>
-            <td>Each candidate in its own directory or worktree</td>
-            <td>3 independent judges with a weighted rubric and cited evidence</td>
-            <td>BRIEF.md, judge-1..3.md, RESULTS.md under .arena/&lt;run-id&gt;/</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- ================= 13 · FAQ ================= -->
-  <section class="section wrap" id="faq" aria-labelledby="faq-title">
-    <div class="sec-head">
-      <div class="sec-top"><span class="sec-num">12</span><span class="sec-kicker">FAQ</span><span class="sec-rule" aria-hidden="true"></span></div>
-      <h2 id="faq-title">Questions, answered.</h2>
-    </div>
-    <div class="faq">
-      <details open>
-        <summary>How is the winner chosen?</summary>
-        <p>Arena computes the mean of the 3 judges' scores for each candidate, rounded to two decimals. Highest mean wins. Ties break by highest median, then highest minimum, then one fresh blind judge scoring only the tied candidates.</p>
-      </details>
-      <details>
-        <summary>What do the judges score?</summary>
-        <p>Each judge fills a weighted rubric: requirements &amp; correctness 35%, completeness 20%, craft &amp; quality 25%, robustness 10%, evidence &amp; verification 10%. Each criterion gets a 0.00–10.00 sub-score; the overall is the weighted sum written as <code>X.XX/10</code>.</p>
-      </details>
-      <details>
-        <summary>When do the researcher subagents run?</summary>
-        <p>Only when the task asks to make a landing page or to choose among designs. Then 3 researchers each find a big successful real-world reference online and give their paired judge a benchmark digest. Every other task skips research entirely.</p>
-      </details>
-      <details>
-        <summary>What does the install command install?</summary>
-        <p>The <code>arena</code> skill, the <code>/arena</code> slash command, the three agent presets, and GitHub CLI (<code>gh</code>) if missing. It never modifies your existing skills or forces a GitHub login.</p>
-      </details>
-      <details>
-        <summary>Where do run files go?</summary>
-        <p>Everything stays under <code>.arena/&lt;run-id&gt;/</code> in the workspace: brief, candidate outputs, research digests, judge reports, and the final <code>RESULTS.md</code>. Only the winning result is delivered to the main workspace unless you ask otherwise.</p>
-      </details>
-      <details>
-        <summary>Can I change the number of candidates or judges?</summary>
-        <p>Yes. The defaults are 5 candidates, 3 judges, and 3 conditional researchers. They are editable in <code>SKILL.md</code> and <code>commands/arena.md</code>. A tie-break may add one extra judge, for 4 in that rare case.</p>
-      </details>
-      <details>
-        <summary>Does it cost more than a single attempt?</summary>
-        <p>Yes. A standard run is 8 agent runs (5 workers + 3 judges) and a design task is 11 (plus 3 researchers). For high-stakes or open-ended work the extra passes buy better results; skip Arena for trivial single-answer tasks. Check your provider's usage dashboard for actual cost.</p>
-      </details>
-
-      <p class="faq-group">Troubleshooting</p>
-      <details>
-        <summary>Agents are not loading</summary>
-        <p>The skill still works: it falls back to <code>general</code> subagents. To get the presets, confirm the three files exist in <code>~/.config/opencode/agents/</code> (or your <code>OPENCODE_CONFIG_DIR</code>) and restart OpenCode.</p>
-      </details>
-      <details>
-        <summary>GitHub CLI is not authenticated</summary>
-        <p>Run <code>gh auth login</code> and follow the browser flow. The installer never logs in for you.</p>
-      </details>
-      <details>
-        <summary>gh or the installer is not on PATH</summary>
-        <p>Open a fresh terminal after install. On Windows the binary usually lands in <code>C:\Program Files\GitHub CLI\</code>; on macOS/Linux check <code>which gh</code> and your shell profile.</p>
-      </details>
-      <details>
-        <summary>Windows blocks the install command</summary>
-        <p>If script execution is disabled, run <code>Set-ExecutionPolicy -Scope Process Bypass</code> in that PowerShell window, then re-run the install command. It applies only to the current session.</p>
-      </details>
-    </div>
-  </section>
-</main>
-
-<footer class="site-foot">
-  <div class="wrap">
-    <div class="foot-top">
-      <div class="foot-brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="16" cy="16" r="13.4" stroke="currentColor" stroke-width="1.3"/>
-            <circle cx="16" cy="4" r="1.7" fill="currentColor"/>
-            <circle cx="27.4" cy="12.3" r="1.7" fill="currentColor"/>
-            <circle cx="23" cy="25.7" r="1.7" fill="currentColor"/>
-            <circle cx="9" cy="25.7" r="1.7" fill="currentColor"/>
-            <circle cx="4.6" cy="12.3" r="1.7" fill="currentColor"/>
-            <path d="M16 9.5 21.6 19.2H10.4Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
-            <circle cx="16" cy="16" r="2.2" fill="currentColor"/>
-          </svg>
-        </span>
-        <span class="brand-name">Arena</span>
-        <span class="brand-sub">OpenCode Talent Show</span>
-      </div>
-      <nav class="foot-links" aria-label="Footer">
-        <a href="https://github.com/m7eclaude-dot/opencode-talent-show" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/m7eclaude-dot/opencode-talent-show/issues" target="_blank" rel="noopener">Issues</a>
-        <a href="LICENSE">MIT License</a>
-        <a href="CHANGELOG.md">Changelog</a>
-        <a href="https://github.com/m7eclaude-dot/opencode-talent-show" target="_blank" rel="noopener" class="star">Star on GitHub ↗</a>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#" aria-label="Arena home">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span><span class="brand-name">ARENA</span><span class="brand-sub">OpenCode talent show</span></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="nav" id="site-nav" aria-label="Main navigation">
+        <a href="#how">How it works</a><a href="#scoring">Scoring</a><a href="#install">Install</a><a href="#faq">FAQ</a>
+        <a class="nav-cta" href="https://github.com/m7eclaude-dot/opencode-talent-show">View on GitHub ↗</a>
       </nav>
     </div>
-    <div class="foot-bottom">
-      <span>© 2026 <b>m7eclaude-dot</b> · Arena v1.0.0</span>
-      <span>5 candidates · 3 judges · 0.00–10.00 · highest mean wins</span>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero">
+      <div>
+        <div class="eyebrow">A competitive workflow for OpenCode</div>
+        <h1>Don't ask once.<br>Run an <em>arena.</em></h1>
+        <p class="hero-copy">Give one brief to <strong>five independent candidate agents</strong>. Let <strong>three separate judges</strong> inspect the work, score it with evidence, and choose the strongest result.</p>
+        <div class="actions">
+          <a class="button" href="#install">Get started <span aria-hidden="true">↗</span></a>
+          <a class="button secondary" href="https://github.com/m7eclaude-dot/opencode-talent-show">Explore the source</a>
+        </div>
+        <p class="microcopy">Built for <a href="https://opencode.ai/">OpenCode</a> · One command: <code>/arena</code> · No hosted service required</p>
+        <div class="hero-stats" aria-label="Arena at a glance">
+          <div class="hero-stat"><b>05</b><span>candidate builds</span></div>
+          <div class="hero-stat"><b>03</b><span>independent judges</span></div>
+          <div class="hero-stat"><b>01</b><span>winning result</span></div>
+        </div>
+      </div>
+      <div class="terminal" aria-label="Example scorecard">
+        <div class="terminal-top"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>arena / results.md</span><span>run · 7c31</span></div>
+        <div class="terminal-prompt">$ /arena <span>Build a pricing page for a CLI tool.</span></div>
+        <div class="score-head"><span>Rank / candidate</span><span>Mean score</span></div>
+        <div class="score-row winner"><span class="rank">01</span><div><span class="score-name">candidate-1</span><div class="bar"><i style="width:92.6%"></i></div></div><span class="score-value">9.26</span></div>
+        <div class="score-row"><span class="rank">02</span><div><span class="score-name">candidate-2</span><div class="bar"><i style="width:92.3%"></i></div></div><span class="score-value">9.23</span></div>
+        <div class="score-row"><span class="rank">03</span><div><span class="score-name">candidate-5</span><div class="bar"><i style="width:91.6%"></i></div></div><span class="score-value">9.16</span></div>
+        <div class="score-row"><span class="rank">04</span><div><span class="score-name">candidate-3</span><div class="bar"><i style="width:91.1%"></i></div></div><span class="score-value">9.11</span></div>
+        <div class="score-row"><span class="rank">05</span><div><span class="score-name">candidate-4</span><div class="bar"><i style="width:85.4%"></i></div></div><span class="score-value">8.54</span></div>
+        <div class="terminal-foot"><span>3 judges · weighted mean</span><span style="color:var(--lime)">✓ winner selected</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="why">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">01 / Why Arena</div>
+          <div><h2>More than five attempts. A process for choosing well.</h2><p class="section-intro">Parallel output is easy to generate. Comparing it fairly is the hard part. Arena gives every candidate the same brief, keeps their work separate, and asks judges to verify what they score.</p></div>
+        </div>
+        <div class="feature-grid">
+          <article class="feature"><span class="number">01 — ISOLATE</span><h3>Independent attempts</h3><p>Each worker gets the same acceptance checklist and its own output path. Candidates do not see each other's work.</p></article>
+          <article class="feature"><span class="number">02 — VERIFY</span><h3>Evidence-based judging</h3><p>Three judges inspect candidates, check claims, and give two-decimal scores with concrete evidence.</p></article>
+          <article class="feature"><span class="number">03 — DELIVER</span><h3>A clear winner</h3><p>Scores are averaged, close races are flagged, and the strongest candidate is delivered with a results report.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">02 / The workflow</div>
+          <div><h2>One brief. Four phases. A result you can inspect.</h2><p class="section-intro">The run is designed to be repeatable and reviewable. Files from each phase are kept together under <code>.arena/&lt;run-id&gt;/</code>.</p></div>
+        </div>
+        <div class="flow">
+          <article class="phase"><h3>Brief & isolate</h3><p>Write the goal, constraints, and a checkable acceptance list. Set up five separate candidate workspaces.</p><span class="phase-tag">Phase 0 · setup</span></article>
+          <article class="phase"><h3>Five candidates build</h3><p>Five worker subagents solve the same task in parallel and verify their own output.</p><span class="phase-tag">Phase 1 · build</span></article>
+          <article class="phase"><h3>Three judges score</h3><p>Three judges independently inspect the candidates and score the same weighted rubric.</p><span class="phase-tag">Phase 2 · judge</span></article>
+          <article class="phase"><h3>Tally & deliver</h3><p>Calculate mean, median, minimum, and spread. Pick the winner and save <code>RESULTS.md</code>.</p><span class="phase-tag">Phase 3 · decide</span></article>
+        </div>
+        <div class="callout">For landing-page and design-choice tasks only, Arena adds three researcher agents to find a real-world reference and prepare benchmark notes for the judges. Other tasks skip that phase.</div>
+      </div>
+    </section>
+
+    <section class="section" id="scoring">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">03 / Scoring model</div>
+          <div><h2>Decimal scores, backed by a rubric.</h2><p class="section-intro">Every judge scores each category from 0.00 to 10.00. The overall score is the weighted sum, rounded to two decimals.</p></div>
+        </div>
+        <table class="rubric">
+          <thead><tr><th>Criterion</th><th>What it checks</th><th>Weight</th></tr></thead>
+          <tbody>
+            <tr><td>Requirements & correctness</td><td>Does the result meet the brief and work as requested?</td><td class="weight">35%</td></tr>
+            <tr><td>Completeness</td><td>Are all required parts present, with no stubs?</td><td class="weight">20%</td></tr>
+            <tr><td>Craft & quality</td><td>Is the implementation, design, or writing well executed?</td><td class="weight">25%</td></tr>
+            <tr><td>Robustness</td><td>Does it handle edge cases and remain maintainable?</td><td class="weight">10%</td></tr>
+            <tr><td>Evidence & verification</td><td>Are claims supported by tests, checks, or observable behavior?</td><td class="weight">10%</td></tr>
+          </tbody>
+        </table>
+        <div class="callout">Ties are resolved by median, then minimum score, then one fresh blind judge. Arena flags close races with a mean gap under 0.25 and judge spreads above 2.00.</div>
+      </div>
+    </section>
+
+    <section class="section" id="example">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">04 / Example run</div>
+          <div><h2>A close result is still a useful result.</h2><p class="section-intro">This scorecard is taken from the sample run report included in the repository. The top two candidates were separated by just 0.03 points.</p></div>
+        </div>
+        <div class="results-layout">
+          <table class="result-table">
+            <thead><tr><th>Rank</th><th>Candidate</th><th>Judge 1</th><th>Judge 2</th><th>Judge 3</th><th>Mean</th></tr></thead>
+            <tbody>
+              <tr><td>01</td><td>candidate-1</td><td>9.46</td><td>9.13</td><td>9.20</td><td>9.26</td></tr>
+              <tr><td>02</td><td>candidate-2</td><td>9.48</td><td>9.06</td><td>9.15</td><td>9.23</td></tr>
+              <tr><td>03</td><td>candidate-5</td><td>9.47</td><td>8.91</td><td>9.10</td><td>9.16</td></tr>
+              <tr><td>04</td><td>candidate-3</td><td>9.56</td><td>8.87</td><td>8.89</td><td>9.11</td></tr>
+              <tr><td>05</td><td>candidate-4</td><td>8.93</td><td>8.33</td><td>8.35</td><td>8.54</td></tr>
+            </tbody>
+          </table>
+          <aside class="winner-card"><span class="label">Top mean · candidate 1</span><strong>9.26<span style="font-size:1rem;color:var(--muted)">/10</span></strong><p>Winner of the included sample run. The report records the judge spread, close-race warning, and one-line notes for the other candidates.</p><p style="margin-top:16px"><a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/examples/sample-run/RESULTS.md">Read the full results report ↗</a></p></aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">05 / Install</div>
+          <div><h2>Install the skill. Run <code>/arena</code>.</h2><p class="section-intro">The installer places the Arena skill, slash command, and three agent presets in your OpenCode configuration directory.</p></div>
+        </div>
+        <div class="install-grid">
+          <article class="install-card">
+            <h3>Windows · PowerShell</h3><p>Paste into PowerShell</p>
+            <div class="codebox"><code id="ps-command">irm https://m7eclaude-dot.github.io/opencode-talent-show/install.ps1 | iex</code><button class="copy" type="button" data-copy="ps-command">Copy</button></div>
+          </article>
+          <article class="install-card">
+            <h3>macOS · Linux</h3><p>Paste into your terminal</p>
+            <div class="codebox"><code id="sh-command">curl -fsSL https://m7eclaude-dot.github.io/opencode-talent-show/install.sh | bash</code><button class="copy" type="button" data-copy="sh-command">Copy</button></div>
+          </article>
+        </div>
+        <p class="install-note"><strong>Prefer to inspect first?</strong> Read <a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/install.ps1">install.ps1</a> or <a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/install.sh">install.sh</a> before running. The installer may install GitHub CLI (<code>gh</code>) when missing; it does not force GitHub sign-in. You can set <code>OPENCODE_CONFIG_DIR</code> to choose a different config directory.</p>
+        <div style="margin-top:24px;padding:22px;border:1px solid var(--line);background:var(--bg-soft)">
+          <span class="eyebrow">After installation</span>
+          <div class="codebox" style="margin-top:14px"><code id="usage-command">/arena Build a clean pricing page for a developer tool with three plans.</code><button class="copy" type="button" data-copy="usage-command">Copy</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="details">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">06 / What to expect</div>
+          <div><h2>Know the run count before you start.</h2><p class="section-intro">Arena is intentionally more thorough than a single agent run. Use it when the extra comparison is worth the extra model work.</p></div>
+        </div>
+        <div class="detail-grid">
+          <article class="detail"><h3>Typical run cost</h3><p>A standard task uses eight agent runs: five workers and three judges. A design task uses eleven: those eight plus three researchers. A tie-break can add one judge.</p></article>
+          <article class="detail"><h3>Retries & failures</h3><p>A failed worker slot is retried once; malformed judge output gets one format retry. A slot that still fails is recorded so the run can continue.</p></article>
+          <article class="detail"><h3>Run artifacts</h3><p>Each run stores the brief, candidate folders, judge reports, optional research notes, and final results beneath <code>.arena/&lt;run-id&gt;/</code>.</p></article>
+          <article class="detail"><h3>When to skip it</h3><p>Use one agent for trivial lookups, one-answer math, mechanical one-file fixes, or tasks where you already know the exact approach.</p></article>
+        </div>
+        <div class="callout">Arena does not guarantee objective scores. Judges can share model blind spots, polished work can be overrated, and small score gaps are not proof of a meaningful quality difference. Review important results yourself.</div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">07 / FAQ</div>
+          <div><h2>Questions before the first run.</h2></div>
+        </div>
+        <div class="faq">
+          <details><summary>Does Arena require a hosted account or API key?</summary><p>Arena is a skill and set of agent presets for OpenCode. It uses the model/provider configuration already available to your OpenCode environment; this repository does not operate a hosted judging service.</p></details>
+          <details><summary>Does every task use all eleven agents?</summary><p>No. A standard run uses five workers and three judges. Three researchers are added only for landing-page or design-choice tasks.</p></details>
+          <details><summary>Can I see the losing candidates?</summary><p>Yes. Candidate folders and judge reports are retained under the run directory. By default, Arena delivers the winner rather than merging runner-up work.</p></details>
+          <details><summary>Are the scores objective?</summary><p>No. The rubric and evidence requirements make comparisons more inspectable, not perfectly objective. Treat close scores as a signal to review the work, not as scientific precision.</p></details>
+          <details><summary>How do I uninstall?</summary><p>Follow <a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/UNINSTALL.md">UNINSTALL.md</a>. It lists the installed skill, command, and agent preset files for PowerShell and bash.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" style="padding:24px 0 72px">
+      <div class="final-cta">
+        <div><h2>Make the best attempt earn the win.</h2><p>Explore the code, inspect the example run, and tell us what would make Arena more useful.</p></div>
+        <a class="button" href="https://github.com/m7eclaude-dot/opencode-talent-show">Open the repository ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© 2026 m7eclaude-dot · Arena · MIT default license</span>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="https://github.com/m7eclaude-dot/opencode-talent-show">GitHub</a>
+        <a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/README.md">Documentation</a>
+        <a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/LICENSES.md">License options</a>
+        <a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/CONTRIBUTING.md">Contribute</a>
+      </nav>
     </div>
-  </div>
-</footer>
+  </footer>
 
-<p class="sr-only" id="copy-status" role="status" aria-live="polite"></p>
-
-<script>
-(function () {
-  'use strict';
-
-  /* ---------- mobile navigation ---------- */
-  var menuBtn = document.querySelector('.menu-btn');
-  var siteNav = document.getElementById('site-nav');
-  if (menuBtn && siteNav) {
-    var setNav = function (open) {
-      siteNav.classList.toggle('is-open', open);
-      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    };
-    menuBtn.addEventListener('click', function () {
-      setNav(!siteNav.classList.contains('is-open'));
-    });
-    siteNav.addEventListener('click', function (event) {
-      var link = event.target.closest ? event.target.closest('a') : null;
-      if (link) setNav(false);
-    });
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && siteNav.classList.contains('is-open')) {
-        setNav(false);
-        menuBtn.focus();
+  <script>
+    (function () {
+      var toggle = document.querySelector('.menu-toggle');
+      var nav = document.getElementById('site-nav');
+      if (toggle && nav) {
+        toggle.addEventListener('click', function () {
+          var open = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', String(!open));
+          nav.classList.toggle('open', !open);
+        });
+        nav.addEventListener('click', function (event) {
+          if (event.target.closest('a')) {
+            toggle.setAttribute('aria-expanded', 'false');
+            nav.classList.remove('open');
+          }
+        });
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') {
+            toggle.setAttribute('aria-expanded', 'false');
+            nav.classList.remove('open');
+            toggle.focus();
+          }
+        });
       }
-    });
-  }
-
-  /* ---------- copy buttons with aria-live + fallback ---------- */
-  var status = document.getElementById('copy-status');
-  function announce(msg) { if (status) status.textContent = msg; }
-
-  function copyText(text, btn) {
-    function done() {
-      announce('Copied: ' + text);
-      btn.classList.add('is-done');
-      var old = btn.textContent;
-      btn.textContent = 'Copied ✓';
-      setTimeout(function () { btn.textContent = old; btn.classList.remove('is-done'); }, 1600);
-    }
-    function fallback() {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.top = '-1000px';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-      document.body.removeChild(ta);
-      if (ok) { done(); return; }
-      var target = document.getElementById(btn.getAttribute('data-copy-target'));
-      if (target) {
-        var range = document.createRange();
-        range.selectNodeContents(target);
-        var sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(range);
-      }
-      announce('Clipboard blocked. Press Ctrl+C to copy: ' + text);
-      var old = btn.textContent;
-      btn.textContent = 'Ctrl+C';
-      setTimeout(function () { btn.textContent = old; }, 1600);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, fallback);
-    } else {
-      fallback();
-    }
-  }
-
-  Array.prototype.forEach.call(document.querySelectorAll('.copy-btn[data-copy-target]'), function (btn) {
-    btn.addEventListener('click', function () {
-      var target = document.getElementById(btn.getAttribute('data-copy-target'));
-      if (target) copyText(target.textContent.trim(), btn);
-    });
-  });
-
-  /* ---------- install tabs: keyboard + platform auto-select ---------- */
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-  if (tabs.length) {
-    var panels = tabs.map(function (tab) { return document.getElementById(tab.getAttribute('aria-controls')); });
-
-    function activate(tab, focus) {
-      tabs.forEach(function (t, i) {
-        var on = t === tab;
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-        t.tabIndex = on ? 0 : -1;
-        if (panels[i]) panels[i].hidden = !on;
+      document.querySelectorAll('[data-copy]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var target = document.getElementById(button.getAttribute('data-copy'));
+          if (!target) return;
+          var value = target.textContent.trim();
+          function copied() {
+            var old = button.textContent;
+            button.textContent = 'Copied';
+            button.setAttribute('aria-label', 'Command copied to clipboard');
+            window.setTimeout(function () { button.textContent = old; }, 1600);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(value).then(copied).catch(function () {
+              button.textContent = 'Select command';
+              var range = document.createRange();
+              range.selectNodeContents(target);
+              var selection = window.getSelection();
+              selection.removeAllRanges();
+              selection.addRange(range);
+              window.setTimeout(function () { button.textContent = 'Copy'; }, 1800);
+            });
+          } else {
+            var range = document.createRange();
+            range.selectNodeContents(target);
+            var selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            button.textContent = 'Selected';
+            window.setTimeout(function () { button.textContent = 'Copy'; }, 1800);
+          }
+        });
       });
-      if (focus) tab.focus();
-    }
-
-    tabs.forEach(function (tab, i) {
-      tab.addEventListener('click', function () { activate(tab, false); });
-      tab.addEventListener('keydown', function (event) {
-        var next = null;
-        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = tabs[(i + 1) % tabs.length];
-        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = tabs[(i - 1 + tabs.length) % tabs.length];
-        else if (event.key === 'Home') next = tabs[0];
-        else if (event.key === 'End') next = tabs[tabs.length - 1];
-        if (next) { event.preventDefault(); activate(next, true); }
-      });
-    });
-
-    activate(tabs[0], false);
-
-    var platform = (navigator.platform || '') + ' ' + (navigator.userAgent || '');
-    var isWindows = /win/i.test(platform);
-    if (!isWindows && /mac|linux|iphone|ipad|android/i.test(platform)) {
-      activate(tabs[1], false);
-    }
-  }
-
-  /* ---------- 20 s terminal replay ---------- */
-  var replayEl = document.getElementById('replay');
-  if (replayEl) {
-    var LINES = [
-      [0,     'r-cmd',   '$ /arena Build a pricing page for a CLI tool. Three tiers.'],
-      [900,   'r-dim',   'arena · run 20261219-172030-7c31'],
-      [1600,  'r-phase', 'phase 0 · brief + isolation'],
-      [2300,  'r-ok',    '  ✓ BRIEF.md · acceptance checklist · 5 isolated paths'],
-      [3100,  'r-phase', 'phase 1 · five candidates in parallel'],
-      [3800,  'r-ok',    '  ✓ candidate-1  ✓ candidate-2  ✓ candidate-3'],
-      [4500,  'r-ok',    '  ✓ candidate-4  ✓ candidate-5'],
-      [5400,  'r-phase', 'phase 2 · research · landing-page task'],
-      [6100,  'r-ok',    '  ✓ 3 design digests → judges 1-3'],
-      [7000,  'r-phase', 'phase 3 · three judges, independent'],
-      [7800,  'r-ok',    '  ✓ judge-1  ✓ judge-2  ✓ judge-3'],
-      [8800,  'r-phase', 'phase 4 · tally'],
-      [9600,  'r-win',   '  candidate-1  9.26/10  ← winner'],
-      [10300, 'r-score', '  candidate-2  9.23/10'],
-      [10800, 'r-score', '  candidate-5  9.16/10'],
-      [11200, 'r-score', '  candidate-3  9.11/10'],
-      [11600, 'r-score', '  candidate-4  8.54/10'],
-      [12600, 'r-warn',  '  close race · top gap 0.03 < 0.25'],
-      [13600, 'r-ok',    '  ✓ RESULTS.md written · winner delivered']
-    ];
-    var CYCLE = 20000;
-
-    var timer = null;
-    var idx = 0;
-    var startedAt = 0;
-    var pausedAt = 0;
-    var isPaused = false;
-    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    function addLine(line) {
-      var span = document.createElement('span');
-      span.className = 'rline ' + line[1];
-      span.textContent = line[2];
-      replayEl.appendChild(span);
-      replayEl.appendChild(document.createTextNode('\n'));
-    }
-
-    function renderStatic() {
-      replayEl.textContent = '';
-      LINES.forEach(addLine);
-    }
-
-    function stop() {
-      if (timer) { clearTimeout(timer); timer = null; }
-    }
-
-    function schedule() {
-      stop();
-      if (isPaused) return;
-      if (idx >= LINES.length) {
-        var wait = Math.max(0, CYCLE - (performance.now() - startedAt));
-        timer = setTimeout(function () {
-          replayEl.textContent = '';
-          idx = 0;
-          startedAt = performance.now();
-          schedule();
-        }, wait);
-        return;
-      }
-      var line = LINES[idx];
-      var delay = Math.max(0, line[0] - (performance.now() - startedAt));
-      timer = setTimeout(function () {
-        addLine(line);
-        idx += 1;
-        schedule();
-      }, delay);
-    }
-
-    function start() {
-      if (reduceMotion.matches) { renderStatic(); return; }
-      replayEl.textContent = '';
-      idx = 0;
-      startedAt = performance.now();
-      isPaused = false;
-      schedule();
-    }
-
-    function pause() {
-      if (isPaused || reduceMotion.matches) return;
-      isPaused = true;
-      pausedAt = performance.now();
-      stop();
-    }
-
-    function resume() {
-      if (!isPaused || reduceMotion.matches) return;
-      isPaused = false;
-      startedAt += performance.now() - pausedAt;
-      schedule();
-    }
-
-    replayEl.addEventListener('mouseenter', pause);
-    replayEl.addEventListener('mouseleave', resume);
-    replayEl.addEventListener('focusin', pause);
-    replayEl.addEventListener('focusout', resume);
-
-    var onMotionChange = function () {
-      if (reduceMotion.matches) {
-        stop();
-        renderStatic();
-      } else if (replayEl.textContent.trim() === '' || idx >= LINES.length) {
-        start();
-      } else {
-        start();
-      }
-    };
-    if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', onMotionChange);
-    else if (reduceMotion.addListener) reduceMotion.addListener(onMotionChange);
-
-    start();
-  }
-})();
-</script>
+    })();
+  </script>
 </body>
 </html>

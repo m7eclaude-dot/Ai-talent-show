@@ -2,113 +2,134 @@
 
 # Arena
 
-**OpenCode Talent Show** · 5 candidates build · 3 judges score · highest decimal wins
+**Five candidates build. Three judges score. One winner ships.**
 
-[![Site](https://img.shields.io/badge/site-m7eclaude-dot.github.io%2Fopencode--talent--show-c8f560?style=flat-square)](https://m7eclaude-dot.github.io/opencode-talent-show/)
-[![OpenCode](https://img.shields.io/badge/for-OpenCode-62d8f7?style=flat-square)](https://opencode.ai)
-[![License](https://img.shields.io/badge/license-MIT-93a0b4?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.0-16130c?style=flat-square)](CHANGELOG.md)
+[![OpenCode](https://img.shields.io/badge/built_for-OpenCode-8ce7d1?style=flat-square)](https://opencode.ai)
+[![License](https://img.shields.io/badge/license-MIT%20(default)-c7fa63?style=flat-square)](LICENSE)
+[![Site](https://img.shields.io/badge/documentation-live-8ce7d1?style=flat-square)](https://m7eclaude-dot.github.io/opencode-talent-show/)
+[![Version](https://img.shields.io/badge/version-1.0.0-7d8f84?style=flat-square)](CHANGELOG.md)
+
+[Website](https://m7eclaude-dot.github.io/opencode-talent-show/) · [How it works](#how-it-works) · [Install](#install) · [License choices](LICENSES.md)
 
 </div>
 
-A competitive multi-agent skill for [OpenCode](https://opencode.ai). One brief goes to **5 independent candidate subagents**. **3 independent judges** verify and score every candidate from **0.00 to 10.00** with two decimals. The highest mean wins.
+Arena is a competitive multi-agent skill for [OpenCode](https://opencode.ai). Give one task to **five isolated candidate workers**. Then have **three independent judges** inspect the work, verify claims, and score every candidate from **0.00 to 10.00**. The highest mean wins.
 
-Built for complex problems and problems with many valid solutions. For landing-page or design-choice tasks, 3 researcher subagents also benchmark candidates against a big, successful real-world work found online.
-
-**Live site & docs:** https://m7eclaude-dot.github.io/opencode-talent-show/ · [Changelog](CHANGELOG.md) · [Uninstall](UNINSTALL.md) · [Example run](examples/sample-run/RESULTS.md)
+It is built for complex tasks with several valid solutions: implementation, design, architecture, writing, and open-ended problem solving. It is not intended for trivial lookups or one-answer tasks.
 
 ## Install
 
-Windows (PowerShell):
+**Windows (PowerShell)**
 
 ```powershell
 irm https://m7eclaude-dot.github.io/opencode-talent-show/install.ps1 | iex
 ```
 
-macOS / Linux:
+**macOS / Linux**
 
 ```bash
 curl -fsSL https://m7eclaude-dot.github.io/opencode-talent-show/install.sh | bash
 ```
 
-The installer places the skill, the `/arena` command, and 3 agent presets in your OpenCode config, and installs **GitHub CLI (`gh`)** when missing (winget / brew / apt / dnf / release binary). It prints a `gh auth login` hint when needed and never forces login. Falls back to raw GitHub URLs if the Pages download fails.
+The installer places the Arena skill, the `/arena` command, and three agent presets in your OpenCode config directory. It may install GitHub CLI (`gh`) when missing, but it does not force GitHub sign-in.
 
-Config dir: `~/.config/opencode` (Windows: `%USERPROFILE%\.config\opencode`), or `OPENCODE_CONFIG_DIR` / `XDG_CONFIG_HOME`.
+**Security note:** inspect [install.ps1](install.ps1) or [install.sh](install.sh) before running a remote install command. You can also set `OPENCODE_CONFIG_DIR` to choose the destination.
 
-Read the scripts before running: [install.ps1](install.ps1) · [install.sh](install.sh). Manual install and checksums are on the [docs site](https://m7eclaude-dot.github.io/opencode-talent-show/#install).
+## Quick start
 
-## Usage
+After installation, run:
 
 ```text
 /arena Build a pricing page for a CLI tool. Three tiers.
 ```
 
-Natural language works too: "use the arena skill on ...".
+Natural language works too: ask OpenCode to use the Arena skill for a task.
 
-All run files stay under `.arena/<run-id>/`: `BRIEF.md`, `candidate-1..5/`, optional `research-1..3.md`, `judge-1..3.md`, `RESULTS.md`. Only the winner is delivered unless you ask to merge runner-ups.
-
-## How it runs
+## How it works
 
 | Phase | What happens |
 |---|---|
-| 0 · Brief | Shared `BRIEF.md` with acceptance checklist; each candidate gets an isolated output path or worktree |
-| 1 · Build | 5 `arena-worker` subagents solve the same brief in parallel, verify their own work |
-| 2 · Research | 3 `arena-researcher` subagents, **only** for landing-page or design-choice tasks: find a successful real-world reference and digest comparable criteria |
-| 3 · Judge | 3 independent `arena-judge` subagents inspect all candidates, verify claims, score `X.XX/10` with cited evidence |
-| 4 · Tally | Mean per candidate; winner delivered; `RESULTS.md` archives the table |
+| 0 · Brief & isolate | Create a shared brief with an acceptance checklist, then give each candidate a separate output folder or worktree. |
+| 1 · Build | Five `arena-worker` subagents solve the same task independently and verify their own work. |
+| 2 · Research (conditional) | For landing-page and design-choice tasks only, three `arena-researcher` agents find a real-world reference and prepare benchmark notes. Other tasks skip this phase. |
+| 3 · Judge | Three `arena-judge` subagents inspect every candidate, verify claims, and score with evidence. |
+| 4 · Tally & deliver | Average the scores, apply tie-break rules when needed, write `RESULTS.md`, and deliver the winner. |
 
-A failed slot is retried once, then recorded as `FAILED.md`. Malformed judge output gets one retry. A standard run is 8 agent runs; a design task is 11; a tie-break can add one judge.
+### Scoring rubric
 
-## Scoring
+| Criterion | Weight | What it measures |
+|---|---:|---|
+| Requirements & correctness | **35%** | Does it do what the brief asks? |
+| Completeness | **20%** | Are all required pieces present? |
+| Craft & quality | **25%** | Quality of the code, design, or writing. |
+| Robustness | **10%** | Edge cases and maintainability. |
+| Evidence & verification | **10%** | Claims backed by tests, checks, or observable behavior. |
 
-| Criterion | Weight |
-|---|---|
-| Requirements & correctness | 35% |
-| Completeness | 20% |
-| Craft & quality | 25% |
-| Robustness | 10% |
-| Evidence & verification | 10% |
+Each category is scored from 0.00 to 10.00. The overall result is a weighted sum rounded to two decimal places.
 
-Anchors: `9.00–10.00` exceptional · `7.00–8.99` strong · `5.00–6.99` acceptable · `3.00–4.99` weak · `0.00–2.99` broken. Ties break by median, then minimum, then one fresh blind judge. Close races (< 0.25 mean gap) and judge spread (> 2.00) are flagged.
+Ties break by median score, then minimum score, then one fresh blind judge. Arena flags a close race when the top mean gap is under 0.25 and judge disagreement when a candidate's score spread is above 2.00.
 
-Example tally from a real run (this site's own redesign, top two 0.03 apart):
+### Run count
 
-| Rank | Candidate | J1 | J2 | J3 | Mean |
-|---|---|---|---|---|---|
-| 1 | candidate-1 | 9.46 | 9.13 | 9.20 | **9.26** |
-| 2 | candidate-2 | 9.48 | 9.06 | 9.15 | 9.23 |
-| 3 | candidate-5 | 9.47 | 8.91 | 9.10 | 9.16 |
-| 4 | candidate-3 | 9.56 | 8.87 | 8.89 | 9.11 |
-| 5 | candidate-4 | 8.93 | 8.33 | 8.35 | 8.54 |
+| Task type | Agent runs |
+|---|---:|
+| Standard task | 8 (5 workers + 3 judges) |
+| Landing-page / design-choice task | 11 (5 workers + 3 researchers + 3 judges) |
+| Tie-break | +1 judge |
 
-## What the docs site covers
+Failed worker slots are retried once. Malformed judge output receives one format retry; a slot that still fails is recorded so the run can continue.
 
-Hero replay · format · workflow and failure handling · scoring with a worked weighted-sum example · the real run above · agents · when to use or skip · six example briefs · cost and run counts · limitations · install (tabs, checksums, manual, update, uninstall) · why Arena beats rerunning five times · FAQ and troubleshooting.
+## Inspect the output
 
-## Repo layout
+Run files stay under `.arena/<run-id>/`:
 
-| Path | What |
-|---|---|
-| `index.html` | Self-contained GitHub Pages site |
-| `install.ps1` / `install.sh` | Windows / macOS+Linux installers |
-| `files/skills/arena/` | Skill payload downloaded by the installer |
-| `files/commands/arena.md` | `/arena` slash command payload |
-| `files/agents/arena-*.md` | Agent preset payloads: worker, judge, researcher |
-| `examples/sample-run/RESULTS.md` | Full report of the real Arena run shown on the site |
-| `favicon.svg`, `og-image.svg`, `og-image.png` | Icons and social preview assets |
-| `robots.txt`, `sitemap.xml` | Search metadata for the Pages site |
-| `CHANGELOG.md` | Release history (current: 1.0.0) |
-| `UNINSTALL.md` | Every file to delete, with PowerShell and bash commands |
-| `LICENSE` | MIT |
+- `BRIEF.md` — original task, constraints, and acceptance checklist.
+- `candidate-1/` … `candidate-5/` — each candidate's isolated work.
+- `research-1.md` … `research-3.md` — design reference notes, when applicable.
+- `judge-1.md` … `judge-3.md` — scores and supporting evidence.
+- `RESULTS.md` — ranking, mean/median/minimum/spread, and winner rationale.
 
-## Update / Uninstall
+Only the winner is delivered by default. Runner-up work remains available in the run folder and is not merged unless requested.
 
-Update: re-run the installer. Uninstall: follow [UNINSTALL.md](UNINSTALL.md).
+The repository includes an example scorecard in [examples/sample-run/RESULTS.md](examples/sample-run/RESULTS.md).
+
+## Included presets
+
+- **arena-worker** — builds one candidate in its isolated output path.
+- **arena-judge** — independently checks all candidates and scores with evidence.
+- **arena-researcher** — prepares reference benchmarks for design tasks only.
+
+## When to use Arena
+
+Use it when the task has several plausible solutions and comparison is valuable: complex builds, interface design, architecture choices, copy, strategy, or a high-effort deliverable.
+
+Skip it for trivial lookups, single-answer math, mechanical one-file fixes, or when you have already specified the exact approach. Those tasks are usually cheaper and faster with one focused agent.
 
 ## Limitations
 
-Judges are likely the same model as the candidates (correlated blind spots). LLM judges can favor verbose or polished work. Scores can cluster, so small gaps are noise. Isolation is filesystem-level only. No Arena result replaces human review of high-stakes work.
+- Judges may share blind spots with the candidate models; their opinions are not ground truth.
+- Polished or verbose work can be overrated.
+- Very small score gaps should be treated as noise, not proof of a meaningful quality difference.
+- Isolation is workspace-level, not a security sandbox.
+- Arena results do not replace human review, especially for high-impact or safety-critical work.
+
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| `index.html` | GitHub Pages landing page |
+| `install.ps1` / `install.sh` | Windows and macOS/Linux installers |
+| `files/skills/arena/` | Skill payload |
+| `files/commands/arena.md` | `/arena` slash command |
+| `files/agents/` | Worker, judge, and researcher presets |
+| `examples/sample-run/` | Example results report |
+| `CHANGELOG.md` | Release history |
+| `UNINSTALL.md` | Removal instructions |
+
+## Contributing & security
+
+Bug reports, improvements, and documentation fixes are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and follow [SECURITY.md](SECURITY.md) for vulnerability reports.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT is the default license in [LICENSE](LICENSE). Additional choose-one licensing options and their canonical terms are documented in [LICENSES.md](LICENSES.md). The options are alternatives, not cumulative requirements.
