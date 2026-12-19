@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://m7eclaude-dot.github.io/opencode-talent-show/sitemap.xml
