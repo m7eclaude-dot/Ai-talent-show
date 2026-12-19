@@ -1,0 +1,64 @@
+name: Validate repository
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Check shell installer syntax
+        run: bash -n install.sh
+
+      - name: Check required installer payloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          for path in \
+            files/skills/arena/SKILL.md \
+            files/skills/arena/README.md \
+            files/commands/arena.md \
+            files/agents/arena-worker.md \
+            files/agents/arena-judge.md \
+            files/agents/arena-researcher.md; do
+            test -s "$path"
+          done
+
+      - name: Check landing page shell and metadata
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class PageCheck(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.title_depth = 0
+                  self.title = ""
+              def handle_starttag(self, tag, attrs):
+                  if tag == "title":
+                      self.title_depth += 1
+              def handle_endtag(self, tag):
+                  if tag == "title" and self.title_depth:
+                      self.title_depth -= 1
+              def handle_data(self, data):
+                  if self.title_depth:
+                      self.title += data
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          parser = PageCheck()
+          parser.feed(html)
+          assert parser.title.strip(), "index.html needs a non-empty title"
+          assert "name=\"description\"" in html, "missing description metadata"
+          assert "id=\"install\"" in html, "missing install section"
+          assert html.rstrip().lower().endswith("</html>"), "missing closing html tag"
+          print("Landing page checks passed.")
+          PY
