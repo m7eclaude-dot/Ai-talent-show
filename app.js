@@ -5,6 +5,22 @@
       ld.type = 'application/ld+json';
       ld.textContent = JSON.stringify(faqSchema);
       document.head.appendChild(ld);
+      var codeSchema = {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Arena","alternateName":"OpenCode Talent Show","description":"An OpenCode skill that runs five isolated candidate agents and three independent judges, then delivers the highest-scoring result.","url":"https://m7eclaude-dot.github.io/opencode-talent-show/","image":"https://m7eclaude-dot.github.io/opencode-talent-show/og-image.png","codeRepository":"https://github.com/m7eclaude-dot/opencode-talent-show","author":{"@type":"Person","name":"m7eclaude-dot","url":"https://github.com/m7eclaude-dot"},"keywords":"OpenCode, OpenCode skill, multi-agent, AI agents, LLM judge, agent evaluation, best-of-n, AI coding agent, slash command","programmingLanguage":["Markdown","HTML","JavaScript","PowerShell","Bash"],"license":"https://opensource.org/licenses/MIT","version":"1.0.0"};
+      var ld2 = document.createElement('script');
+      ld2.type = 'application/ld+json';
+      ld2.textContent = JSON.stringify(codeSchema);
+      document.head.appendChild(ld2);
+      var scorecard = document.getElementById('scorecard');
+      if (scorecard) {
+        var rows = [['01', 'candidate-1', '92.6', '9.26', true], ['02', 'candidate-2', '92.3', '9.23', false], ['03', 'candidate-5', '91.6', '9.16', false], ['04', 'candidate-3', '91.1', '9.11', false], ['05', 'candidate-4', '85.4', '8.54', false]];
+        scorecard.innerHTML = '<div class="terminal-top"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>arena / results.md</span><span>sample run · 7c31</span></div>'
+          + '<div class="terminal-prompt">$ /arena <span>Remake the Arena landing page.</span></div>'
+          + '<div class="score-head"><span>Rank / candidate</span><span>Mean score</span></div>'
+          + rows.map(function (r) {
+              return '<div class="score-row' + (r[4] ? ' winner' : '') + '"><span class="rank">' + r[0] + '</span><div><span class="score-name">' + r[1] + '</span><div class="bar"><i style="width:' + r[2] + '%"></i></div></div><span class="score-value">' + r[3] + '</span></div>';
+            }).join('')
+          + '<div class="terminal-foot"><span>3 judges · weighted mean</span><span style="color:var(--lime)">✓ winner selected</span></div>';
+      }
       var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var revealItems = document.querySelectorAll('.section-head, .feature, .phase, .rubric, .results-layout, .install-card, .detail, .faq, .final-cta, .callout, .table-scroll');
       revealItems.forEach(function (el, i) {
