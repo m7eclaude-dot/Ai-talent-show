@@ -13,6 +13,6 @@ Security reports are especially useful for:
 - Installer behavior, downloaded files, and path handling.
 - Unintended command execution or unsafe shell/PowerShell behavior.
 - Exposure or mishandling of credentials and local project data.
-- Unexpected writes outside the configured OpenCode directory.
+- Unexpected writes outside the configured OpenCode, Claude Code, or Codex directories.
 
-Arena is a local skill and does not provide a hosted service. Do not include API keys, tokens, private prompts, or personal data in a report.
+Ai-talent-show is a local skill and does not provide a hosted service. Do not include API keys, tokens, private prompts, or personal data in a report.

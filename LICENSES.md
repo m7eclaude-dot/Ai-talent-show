@@ -1,6 +1,6 @@
 # License choices
 
-Arena is made available by its rights holder under **any one** of the license options listed below. A recipient may choose one option and must comply with that option's terms. These options are alternatives; they do not stack, and users are not required to satisfy all of them.
+Ai-talent-show is made available by its rights holder under **any one** of the license options listed below. A recipient may choose one option and must comply with that option's terms. These options are alternatives; they do not stack, and users are not required to satisfy all of them.
 
 ## Default
 

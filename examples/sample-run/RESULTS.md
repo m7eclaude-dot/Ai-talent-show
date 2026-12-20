@@ -1,9 +1,10 @@
-# RESULTS — Arena run 20261219-172030-7c31
+# RESULTS — Ai-talent-show run 20261219-172030-7c31
 
-- Task: `/arena remake github page of mine with a working website too`
-- Target: the Arena GitHub Pages landing page
+- Task: `/ai-talent-show remake github page of mine with a working website too`
+- Target: the project GitHub Pages landing page
 - Mode: `REFERENCE_RESEARCH: true` (landing-page remake)
 - Benchmark: Linear (https://linear.app), 3 independent researcher digests; judges compared criteria, not style
+- Note: this run was made under the earlier name (Arena). Names below use the current brand; scores and findings are unchanged.
 
 ## Score table (sorted)
 
@@ -42,6 +43,6 @@ mean gap 0.03, flagged.
 
 ## Delivered artifact
 
-- Winner source: `.arena/20261219-172030-7c31/candidate-1/index.html`
+- Winner source: `.ai-talent-show/20261219-172030-7c31/candidate-1/index.html`
 - Delivered to: `index.html` (repo root), pushed to `main`
-- Inspect: open `index.html` directly, or https://m7eclaude-dot.github.io/opencode-talent-show/
+- Inspect: open `index.html` directly, or https://m7eclaude-dot.github.io/Ai-talent-show/

@@ -1,4 +1,4 @@
-# Contributing to Arena
+# Contributing to Ai-talent-show
 
 Thanks for considering a contribution.
 
@@ -17,7 +17,16 @@ Include:
 - Checks you ran (for example, `bash -n install.sh`).
 - Any known limitations or follow-up work.
 
-Keep installer behavior explicit. Do not add network downloads, privilege escalation, telemetry, or credential handling without documenting the reason and asking for review.
+Keep installer behavior explicit. Do not add extra tool downloads, privilege escalation, telemetry, or credential handling without documenting the reason and asking for review.
+
+## Client support
+
+The skill and agents must stay aligned across OpenCode, Claude Code, and Codex:
+
+- `files/skills/ai-talent-show/SKILL.md` is shared by all clients.
+- Markdown agent presets in `files/agents/` serve OpenCode and Claude Code.
+- TOML agent presets in `files/codex/agents/` serve Codex and must keep the same instructions.
+- `install.sh`, `install.ps1`, `UNINSTALL.md`, the README, and the website must list the same paths and flags.
 
 ## Documentation and website
 

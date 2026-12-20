@@ -1,11 +1,354 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b1110"><title>Arena — Five builds. Three judges. One winner.</title><meta name="description" content="Arena is an OpenCode skill that sends one brief to five isolated candidate agents, then has three independent judges verify and score the results."><link rel="canonical" href="https://m7eclaude-dot.github.io/opencode-talent-show/"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Arena"><meta property="og:url" content="https://m7eclaude-dot.github.io/opencode-talent-show/"><meta property="og:title" content="Arena — Five builds. Three judges. One winner."><meta property="og:description" content="A competitive multi-agent workflow for OpenCode. One brief, five independent builds, three evidence-based judges."><meta property="og:image" content="https://m7eclaude-dot.github.io/opencode-talent-show/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Arena: five candidates build, three judges score, one wins."><meta property="og:locale" content="en_US"><meta name="author" content="m7eclaude-dot"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Arena — Five builds. Three judges. One winner.">
-<meta name="twitter:description" content="An OpenCode skill: five isolated agents build, three judges score with evidence, the best result ships."><meta name="twitter:image" content="https://m7eclaude-dot.github.io/opencode-talent-show/og-image.png"><meta name="twitter:image:alt" content="Arena: five candidates build, three judges score, one wins."><link rel="stylesheet" href="styles.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="#" aria-label="Arena home"><span class="brand-mark" aria-hidden="true">A</span><span><span class="brand-name">ARENA</span><span class="brand-sub">OpenCode talent show</span></span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button><nav class="nav" id="site-nav" aria-label="Main navigation"><a href="#how">How it works</a><a href="#scoring">Scoring</a><a href="#install">Install</a><a href="#faq">FAQ</a><a class="nav-cta" href="https://github.com/m7eclaude-dot/opencode-talent-show">View on GitHub ↗</a></nav></div></header><main id="main"><section class="wrap hero"><div><div class="eyebrow">A competitive workflow for OpenCode</div><h1>Don't ask once.<br>Run an <em>arena.</em></h1><p class="hero-copy">Give one brief to <strong>five independent candidate agents</strong>. Let <strong>three separate judges</strong> inspect the work, score it with evidence, and choose the strongest result.</p>
-<div class="hero-install"><div class="codebox"><code id="hero-sh-command"></code><button class="copy" type="button" data-copy="hero-sh-command">Copy</button></div><p class="alt">macOS / Linux. On Windows? <a href="#install">Use the PowerShell command</a>. Then run <code>/arena</code> in OpenCode.</p></div><div class="actions"><a class="button" href="#example">See a real scorecard <span aria-hidden="true">↓</span></a><a class="button secondary" href="https://github.com/m7eclaude-dot/opencode-talent-show"><span aria-hidden="true">★</span> Star on GitHub</a></div><p class="microcopy">Built for <a href="https://opencode.ai/">OpenCode</a> · One command: <code>/arena</code> · No hosted service required</p><div class="hero-stats" aria-label="Arena at a glance"><div class="hero-stat"><b>05</b><span>candidate builds</span></div><div class="hero-stat"><b>03</b><span>independent judges</span></div><div class="hero-stat"><b>01</b><span>winning result</span></div></div></div><div class="terminal" id="scorecard" aria-label="Example scorecard"></div></div></section><section class="section" id="why"><div class="wrap"><div class="section-head"><div class="section-kicker">01 / Why Arena</div><div><h2>More than five attempts. A process for choosing well.</h2>
-<p class="section-intro">Parallel output is easy to generate. Comparing it fairly is the hard part. Arena gives every candidate the same brief, keeps their work separate, and asks judges to verify what they score.</p></div></div><div class="feature-grid"><article class="feature"><span class="number">01 — ISOLATE</span><h3>Independent attempts</h3><p>Each worker gets the same acceptance checklist and its own output path. Candidates do not see each other's work.</p></article><article class="feature"><span class="number">02 — VERIFY</span><h3>Evidence-based judging</h3><p>Three judges inspect candidates, check claims, and give two-decimal scores with concrete evidence.</p></article><article class="feature"><span class="number">03 — DELIVER</span><h3>A clear winner</h3><p>Scores are averaged, close races are flagged, and the strongest candidate is delivered with a results report.</p></article></div><div class="eyebrow" style="margin:48px 0 16px">One agent vs Arena</div><div class="table-scroll"><table class="compare"><thead><tr><th scope="col">&nbsp;</th><th scope="col">Ask one agent</th><th scope="col">Run Arena</th></tr></thead><tbody><tr><td>Attempts</td><td>One. Take it or retry.</td><td>Five, built in isolation from the same brief.</td></tr><tr><td>Who checks it</td><td>Usually the agent that wrote it.</td><td>Three separate judges who must back scores with evidence.</td></tr><tr><td>Scoring</td><td>None, or a gut call.</td>
-<td>Weighted rubric, 0.00 to 10.00, with close races flagged.</td></tr><tr><td>Paper trail</td><td>Chat history.</td><td>Brief, every candidate, judge reports, and <code>RESULTS.md</code> saved in <code>.arena/</code>.</td></tr><tr class="tradeoff"><td>Cost</td><td>1 agent run.</td><td>8 runs (11 for design tasks). More thorough, so use it when the task is worth it.</td></tr></tbody></table></div></div></section><section class="section" id="how"><div class="wrap"><div class="section-head"><div class="section-kicker">02 / The workflow</div><div><h2>One brief. Four phases. A result you can inspect.</h2><p class="section-intro">The run is designed to be repeatable and reviewable. Files from each phase are kept together under <code>.arena/&lt;run-id&gt;/</code>.</p></div></div><div class="flow"><article class="phase"><h3>Brief & isolate</h3><p>Write the goal, constraints, and a checkable acceptance list. Set up five separate candidate workspaces.</p><span class="phase-tag">Phase 0 · setup</span></article><article class="phase"><h3>Five candidates build</h3><p>Five worker subagents solve the same task in parallel and verify their own output.</p><span class="phase-tag">Phase 1 · build</span></article><article class="phase"><h3>Three judges score</h3><p>Three judges independently inspect the candidates and score the same weighted rubric.</p><span class="phase-tag">Phase 2 · judge</span></article><article class="phase"><h3>Tally & deliver</h3>
-<p>Calculate mean, median, minimum, and spread. Pick the winner and save <code>RESULTS.md</code>.</p><span class="phase-tag">Phase 3 · decide</span></article></div><div class="callout">For landing-page and design-choice tasks only, Arena adds three researcher agents to find a real-world reference and prepare benchmark notes for the judges. Other tasks skip that phase.</div></div></section><section class="section" id="scoring"><div class="wrap"><div class="section-head"><div class="section-kicker">03 / Scoring model</div><div><h2>Decimal scores, backed by a rubric.</h2><p class="section-intro">Every judge scores each category from 0.00 to 10.00. The overall score is the weighted sum, rounded to two decimals.</p></div></div><table class="rubric"><thead><tr><th>Criterion</th><th>What it checks</th><th>Weight</th></tr></thead><tbody><tr><td>Requirements & correctness</td><td>Does the result meet the brief and work as requested?</td><td class="weight">35%</td></tr><tr><td>Completeness</td><td>Are all required parts present, with no stubs?</td><td class="weight">20%</td></tr><tr><td>Craft & quality</td><td>Is the implementation, design, or writing well executed?</td><td class="weight">25%</td></tr><tr><td>Robustness</td><td>Does it handle edge cases and remain maintainable?</td><td class="weight">10%</td></tr><tr><td>Evidence & verification</td><td>Are claims supported by tests, checks, or observable behavior?</td><td class="weight">10%</td></tr></tbody></table>
-<div class="callout">Ties are resolved by median, then minimum score, then one fresh blind judge. Arena flags close races with a mean gap under 0.25 and judge spreads above 2.00.</div></div></section><section class="section" id="example"><div class="wrap"><div class="section-head"><div class="section-kicker">04 / Example run</div><div><h2>A close result is still a useful result.</h2><p class="section-intro">This scorecard is taken from the sample run report included in the repository. The top two candidates were separated by just 0.03 points.</p></div></div><div class="results-layout"><table class="result-table"><thead><tr><th>Rank</th><th>Candidate</th><th>Judge 1</th><th>Judge 2</th><th>Judge 3</th><th>Mean</th></tr></thead><tbody><tr><td>01</td><td>candidate-1</td><td>9.46</td><td>9.13</td><td>9.20</td><td>9.26</td></tr><tr><td>02</td><td>candidate-2</td><td>9.48</td><td>9.06</td><td>9.15</td><td>9.23</td></tr><tr><td>03</td><td>candidate-5</td><td>9.47</td><td>8.91</td><td>9.10</td><td>9.16</td></tr><tr><td>04</td><td>candidate-3</td><td>9.56</td><td>8.87</td><td>8.89</td><td>9.11</td></tr><tr><td>05</td><td>candidate-4</td><td>8.93</td><td>8.33</td><td>8.35</td><td>8.54</td></tr></tbody></table><aside class="winner-card"><span class="label">Top mean · candidate 1</span><strong>9.26<span style="font-size:1rem;color:var(--muted)">/10</span></strong>
-<p>Winner of the included sample run. The report records the judge spread, close-race warning, and one-line notes for the other candidates.</p><p style="margin-top:16px"><a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/examples/sample-run/RESULTS.md">Read the full results report ↗</a></p></aside></div></div></section><section class="section" id="install"><div class="wrap"><div class="section-head"><div class="section-kicker">05 / Install</div><div><h2>Install the skill. Run <code>/arena</code>.</h2><p class="section-intro">The installer places the Arena skill, slash command, and three agent presets in your OpenCode configuration directory.</p></div></div><div class="install-grid"><article class="install-card"><h3>Windows · PowerShell</h3><p>Paste into PowerShell</p><div class="codebox"><code id="ps-command"></code><button class="copy" type="button" data-copy="ps-command">Copy</button></div></article><article class="install-card"><h3>macOS · Linux</h3><p>Paste into your terminal</p><div class="codebox"><code id="sh-command"></code><button class="copy" type="button" data-copy="sh-command">Copy</button></div></article></div><p class="install-note">
-<strong>Prefer to inspect first?</strong> Read <a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/install.ps1">install.ps1</a> or <a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/install.sh">install.sh</a> before running. The installer may install GitHub CLI (<code>gh</code>) when missing; it does not force GitHub sign-in. You can set <code>OPENCODE_CONFIG_DIR</code> to choose a different config directory.</p><div style="margin-top:24px;padding:22px;border:1px solid var(--line);background:var(--bg-soft)"><span class="eyebrow">After installation</span><div class="codebox" style="margin-top:14px"><code id="usage-command">/arena Build a clean pricing page for a developer tool with three plans.</code><button class="copy" type="button" data-copy="usage-command">Copy</button></div></div></div></section><section class="section" id="details"><div class="wrap"><div class="section-head"><div class="section-kicker">06 / What to expect</div><div><h2>Know the run count before you start.</h2><p class="section-intro">Arena is intentionally more thorough than a single agent run. Use it when the extra comparison is worth the extra model work.</p></div></div><div class="detail-grid"><article class="detail"><h3>Typical run cost</h3><p>A standard task uses eight agent runs: five workers and three judges. A design task uses eleven: those eight plus three researchers. A tie-break can add one judge.</p></article><article class="detail">
-<h3>Retries & failures</h3><p>A failed worker slot is retried once; malformed judge output gets one format retry. A slot that still fails is recorded so the run can continue.</p></article><article class="detail"><h3>Run artifacts</h3><p>Each run stores the brief, candidate folders, judge reports, optional research notes, and final results beneath <code>.arena/&lt;run-id&gt;/</code>.</p></article><article class="detail"><h3>When to skip it</h3><p>Use one agent for trivial lookups, one-answer math, mechanical one-file fixes, or tasks where you already know the exact approach.</p></article></div><div class="callout">Arena does not guarantee objective scores. Judges can share model blind spots, polished work can be overrated, and small score gaps are not proof of a meaningful quality difference. Review important results yourself.</div></div></section><section class="section" id="faq"><div class="wrap"><div class="section-head"><div class="section-kicker">07 / FAQ</div><div><h2>Questions before the first run.</h2></div></div><div class="faq"><details><summary>Does Arena require a hosted account or API key?</summary><p>Arena is a skill and set of agent presets for OpenCode. It uses the model/provider configuration already available to your OpenCode environment; this repository does not operate a hosted judging service.</p></details><details><summary>Does every task use all eleven agents?</summary>
-<p>No. A standard run uses five workers and three judges. Three researchers are added only for landing-page or design-choice tasks.</p></details><details><summary>Can I see the losing candidates?</summary><p>Yes. Candidate folders and judge reports are retained under the run directory. By default, Arena delivers the winner rather than merging runner-up work.</p></details><details><summary>Are the scores objective?</summary><p>No. The rubric and evidence requirements make comparisons more inspectable, not perfectly objective. Treat close scores as a signal to review the work, not as scientific precision.</p></details><details><summary>How do I uninstall?</summary><p>Follow <a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/UNINSTALL.md">UNINSTALL.md</a>. It lists the installed skill, command, and agent preset files for PowerShell and bash.</p></details></div></div></section><section class="wrap" style="padding:24px 0 72px"><div class="final-cta"><div><h2>Make the best attempt earn the win.</h2><p>Explore the code, inspect the example run, and tell us what would make Arena more useful. If it saves you a rewrite, a GitHub star helps other OpenCode users find it.</p></div><a class="button" href="https://github.com/m7eclaude-dot/opencode-talent-show"><span aria-hidden="true">★</span> Star on GitHub ↗</a></div></section></main><footer id="site-footer"></footer><script src="app.js" defer></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1110">
+<meta name="color-scheme" content="dark">
+<title>Ai-talent-show — Five agents build. Three judges score. One winner.</title>
+<meta name="description" content="Ai-talent-show is a competitive multi-agent skill for OpenCode, Claude Code, and Codex. One brief goes to five isolated candidate agents, then three independent judges verify and score every result from 0.00 to 10.00.">
+<link rel="canonical" href="https://m7eclaude-dot.github.io/Ai-talent-show/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700;800&display=swap">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ai-talent-show">
+<meta property="og:url" content="https://m7eclaude-dot.github.io/Ai-talent-show/">
+<meta property="og:title" content="Ai-talent-show — Five agents build. Three judges score. One winner.">
+<meta property="og:description" content="A competitive multi-agent talent show for OpenCode, Claude Code, and Codex. One brief, five isolated builds, three evidence-based judges.">
+<meta property="og:image" content="https://m7eclaude-dot.github.io/Ai-talent-show/og-image.jpg">
+<meta property="og:image:alt" content="Ai-talent-show banner: a neon crown in a hexagon and score bars on a dark binary background.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Ai-talent-show",
+  "alternateName": "AI Talent Show",
+  "description": "A multi-agent skill that runs five isolated candidate agents and three independent judges on one brief, then delivers the highest-scoring result. Works in OpenCode, Claude Code, and Codex.",
+  "url": "https://m7eclaude-dot.github.io/Ai-talent-show/",
+  "codeRepository": "https://github.com/m7eclaude-dot/Ai-talent-show",
+  "programmingLanguage": "Markdown",
+  "author": { "@type": "Person", "name": "m7eclaude-dot" },
+  "license": "https://opensource.org/licenses/MIT"
+}
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="hd">
+  <div class="w">
+    <a class="br" href="#top" aria-label="Ai-talent-show home">
+      <img class="bl" src="assets/logo.png" width="40" height="40" alt="">
+      <span>
+        <span class="bn">AI-TALENT-SHOW</span>
+        <span class="bs">AI talent show for coding agents</span>
+      </span>
+    </a>
+    <button class="mt" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="nv" id="site-nav" aria-label="Main navigation">
+      <a href="#tools">Tools</a>
+      <a href="#how">How it works</a>
+      <a href="#scoring">Scoring</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+      <a class="ct" href="https://github.com/m7eclaude-dot/Ai-talent-show">View on GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="w hero" id="top">
+    <div>
+      <div class="eb">OpenCode · Claude Code · Codex</div>
+      <h1>Don't ask once.<br>Run a <em>talent show.</em></h1>
+      <p class="hc">Give one brief to <strong>five independent candidate agents</strong>. Then <strong>three independent judges</strong> inspect the work, check the claims, and score every candidate from <strong>0.00 to 10.00</strong>. The highest mean wins.</p>
+      <div class="hi">
+        <div class="cb">
+          <code id="hero-sh-command">curl -fsSL https://m7eclaude-dot.github.io/Ai-talent-show/install.sh | bash</code>
+          <button class="cp" type="button" data-copy="hero-sh-command">Copy</button>
+        </div>
+        <p class="alt">Installs for OpenCode, Claude Code, or Codex. <a href="#install">Windows command and flags →</a></p>
+      </div>
+      <div class="acts">
+        <a class="btn" href="#install">Install the skill</a>
+        <a class="btn b2" href="#example">See a real scorecard</a>
+      </div>
+      <div class="hs">
+        <div class="st"><b>05</b><span>candidates</span></div>
+        <div class="st"><b>03</b><span>judges</span></div>
+        <div class="st"><b>0.00</b><span>to 10.00</span></div>
+      </div>
+    </div>
+    <div class="term" id="scorecard">
+      <div class="tt"><span class="lt" aria-hidden="true"><i></i><i></i><i></i></span><span>ai-talent-show / results.md</span><span>sample run · 7c31</span></div>
+      <div class="tp">$ /ai-talent-show <span>Remake our landing page.</span></div>
+      <div class="sgh"><span>Rank / candidate</span><span>Mean score</span></div>
+      <div class="sr w"><span class="rk">01</span><div><span class="sn">candidate-1</span><div class="bar"><i style="width:92.6%"></i></div></div><span class="sv">9.26</span></div>
+      <div class="sr"><span class="rk">02</span><div><span class="sn">candidate-2</span><div class="bar"><i style="width:92.3%"></i></div></div><span class="sv">9.23</span></div>
+      <div class="sr"><span class="rk">03</span><div><span class="sn">candidate-5</span><div class="bar"><i style="width:91.6%"></i></div></div><span class="sv">9.16</span></div>
+      <div class="sr"><span class="rk">04</span><div><span class="sn">candidate-3</span><div class="bar"><i style="width:91.1%"></i></div></div><span class="sv">9.11</span></div>
+      <div class="sr"><span class="rk">05</span><div><span class="sn">candidate-4</span><div class="bar"><i style="width:85.4%"></i></div></div><span class="sv">8.54</span></div>
+      <div class="tf"><span>3 judges · weighted mean</span><span style="color:var(--a)">✓ winner selected</span></div>
+    </div>
+  </section>
+
+  <section class="w stage">
+    <figure class="fig">
+      <img src="assets/hero.jpg" width="1200" height="800" alt="Five glowing AI contestants on a dark stage with three judge podiums above them." loading="lazy">
+      <figcaption><span>// fig. 01</span> Five candidates on stage. Three judges above. One winner ships.</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec" id="tools">
+    <div class="w">
+      <div class="sh">
+        <div class="sk">01 / Supported tools</div>
+        <div>
+          <h2>One skill. Three coding agents.</h2>
+          <p class="si">The same skill, brief, agents, and rubric work in OpenCode, Claude Code, and Codex. The installer detects what you have, or you pick with a flag. Every run writes the same files under <code>.ai-talent-show/</code>.</p>
+        </div>
+      </div>
+      <div class="tools">
+        <article class="tool">
+          <span class="num">01 — OPENCODE</span>
+          <h3>OpenCode</h3>
+          <p>Adds the skill, the <code>/ai-talent-show</code> command, and three subagent presets. Installed under <code>~/.config/opencode/</code>.</p>
+          <div class="tc"><span>Run</span><code>/ai-talent-show &lt;task&gt;</code></div>
+          <div class="tc"><span>Flag</span><code>--opencode</code></div>
+        </article>
+        <article class="tool">
+          <span class="num">02 — CLAUDE CODE</span>
+          <h3>Claude Code</h3>
+          <p>Adds a personal skill you can call by name and three subagents. Installed under <code>~/.claude/skills/</code> and <code>~/.claude/agents/</code>.</p>
+          <div class="tc"><span>Run</span><code>/ai-talent-show &lt;task&gt;</code></div>
+          <div class="tc"><span>Flag</span><code>--claude</code></div>
+        </article>
+        <article class="tool">
+          <span class="num">03 — CODEX</span>
+          <h3>Codex</h3>
+          <p>Adds the skill for <code>$ai-talent-show</code> and three TOML subagents. Installed under <code>~/.agents/skills/</code> and <code>~/.codex/agents/</code>.</p>
+          <div class="tc"><span>Run</span><code>$ai-talent-show &lt;task&gt;</code></div>
+          <div class="tc"><span>Flag</span><code>--codex</code></div>
+        </article>
+      </div>
+      <p class="co">Codex runs three subagents at once by default. The skill queues the rest, so all five candidates still run. For full speed, set <code>max_concurrent_threads_per_session = 5</code> in your Codex config.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="why">
+    <div class="w">
+      <div class="sh">
+        <div class="sk">02 / Why it works</div>
+        <div>
+          <h2>More than five attempts. A process for choosing well.</h2>
+          <p class="si">Parallel output is easy to generate. Comparing it fairly is the hard part. Ai-talent-show gives every candidate the same brief, keeps their work separate, and asks judges to verify what they score.</p>
+        </div>
+      </div>
+      <div class="fg">
+        <article class="ft"><span class="num">01 — ISOLATE</span><h3>Independent attempts</h3><p>Each worker gets the same acceptance checklist and its own output path. Candidates never see each other's work.</p></article>
+        <article class="ft"><span class="num">02 — VERIFY</span><h3>Evidence-based judging</h3><p>Three judges inspect candidates, check claims, and give two-decimal scores with concrete evidence.</p></article>
+        <article class="ft"><span class="num">03 — DELIVER</span><h3>A clear winner</h3><p>Scores are averaged, close races are flagged, and the strongest candidate is delivered with a results report.</p></article>
+      </div>
+      <div class="eb mid">One agent vs Ai-talent-show</div>
+      <div class="ts">
+        <table class="cmp">
+          <tr><th scope="col">&nbsp;</th><th scope="col">Ask one agent</th><th scope="col">Run Ai-talent-show</th></tr>
+          <tr><td>Attempts</td><td>One. Take it or retry.</td><td>Five, built in isolation from the same brief.</td></tr>
+          <tr><td>Who checks it</td><td>Usually the agent that wrote it.</td><td>Three separate judges who must back scores with evidence.</td></tr>
+          <tr><td>Scoring</td><td>None, or a gut call.</td><td>Weighted rubric, 0.00 to 10.00, with close races flagged.</td></tr>
+          <tr><td>Paper trail</td><td>Chat history.</td><td>Brief, every candidate, judge reports, and <code>RESULTS.md</code> saved under <code>.ai-talent-show/</code>.</td></tr>
+          <tr class="trade"><td>Cost</td><td>1 agent run.</td><td>8 runs (11 for design tasks). More thorough, so use it when the task is worth it.</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="how">
+    <div class="w">
+      <div class="sh">
+        <div class="sk">03 / The workflow</div>
+        <div>
+          <h2>One brief. Four phases. A result you can inspect.</h2>
+          <p class="si">Each run is repeatable and reviewable. Files from every phase stay together under <code>.ai-talent-show/&lt;run-id&gt;/</code>.</p>
+        </div>
+      </div>
+      <div class="flow">
+        <article class="ph"><h3>Brief &amp; isolate</h3><p>Write the goal, constraints, and a checkable acceptance list. Set up five separate candidate workspaces.</p><span class="pt">Phase 0 · setup</span></article>
+        <article class="ph"><h3>Five candidates build</h3><p>Five <code>talent-worker</code> subagents solve the same task in parallel and verify their own output.</p><span class="pt">Phase 1 · build</span></article>
+        <article class="ph"><h3>Three judges score</h3><p>Three <code>talent-judge</code> subagents independently inspect every candidate and score the same rubric.</p><span class="pt">Phase 2 · judge</span></article>
+        <article class="ph"><h3>Tally &amp; deliver</h3><p>Calculate mean, median, minimum, and spread. Pick the winner and save <code>RESULTS.md</code>.</p><span class="pt">Phase 3 · decide</span></article>
+      </div>
+      <p class="co">For landing-page and design-choice tasks only, the run adds three <code>talent-researcher</code> agents in a separate phase. They find a real-world reference and prepare benchmark notes for the judges. Other tasks skip research.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="scoring">
+    <div class="w">
+      <div class="sh">
+        <div class="sk">04 / Scoring model</div>
+        <div>
+          <h2>Decimal scores, backed by a rubric.</h2>
+          <p class="si">Every judge scores each category from 0.00 to 10.00. The overall score is the weighted sum, rounded to two decimals.</p>
+        </div>
+      </div>
+      <table class="rub">
+        <tr><th>Criterion</th><th>What it checks</th><th>Weight</th></tr>
+        <tr><td>Requirements &amp; correctness</td><td>Does the result meet the brief and work as requested?</td><td class="wt">35%</td></tr>
+        <tr><td>Completeness</td><td>Are all required parts present, with no stubs?</td><td class="wt">20%</td></tr>
+        <tr><td>Craft &amp; quality</td><td>Is the implementation, design, or writing well executed?</td><td class="wt">25%</td></tr>
+        <tr><td>Robustness</td><td>Does it handle edge cases and remain maintainable?</td><td class="wt">10%</td></tr>
+        <tr><td>Evidence &amp; verification</td><td>Are claims supported by tests, checks, or observable behavior?</td><td class="wt">10%</td></tr>
+      </table>
+      <div class="jg">
+        <figure class="fig small">
+          <img src="assets/judges.jpg" width="1100" height="818" alt="Three abstract AI judges at a desk, each holding a glowing scorecard." loading="lazy">
+          <figcaption><span>// fig. 02</span> Three judges. No conferring. Evidence required.</figcaption>
+        </figure>
+        <div>
+          <p class="co">Ties are resolved by median, then minimum score, then one fresh blind judge. The run flags a close race when the mean gap is under 0.25 and judge disagreement when a candidate's spread is above 2.00.</p>
+          <p class="co">Each criterion is scored 0.00 to 10.00. 9.00+ is exceptional, 7.00-8.99 strong, 5.00-6.99 acceptable, 3.00-4.99 weak, and below 3.00 broken. Judges are told to use real spread, never a default 7.x.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="example">
+    <div class="w">
+      <div class="sh">
+        <div class="sk">05 / Example run</div>
+        <div>
+          <h2>A close result is still a useful result.</h2>
+          <p class="si">This scorecard comes from the sample run included in the repository, where the skill was asked to remake its own landing page. The top two candidates were separated by just 0.03 points.</p>
+        </div>
+      </div>
+      <div class="rl">
+        <div class="ts">
+          <table class="rt">
+            <tr><th>Rank</th><th>Candidate</th><th>J1</th><th>J2</th><th>J3</th><th>Mean</th></tr>
+            <tr><td>01</td><td>candidate-1</td><td>9.46</td><td>9.13</td><td>9.20</td><td>9.26</td></tr>
+            <tr><td>02</td><td>candidate-2</td><td>9.48</td><td>9.06</td><td>9.15</td><td>9.23</td></tr>
+            <tr><td>03</td><td>candidate-5</td><td>9.47</td><td>8.91</td><td>9.10</td><td>9.16</td></tr>
+            <tr><td>04</td><td>candidate-3</td><td>9.56</td><td>8.87</td><td>8.89</td><td>9.11</td></tr>
+            <tr><td>05</td><td>candidate-4</td><td>8.93</td><td>8.33</td><td>8.35</td><td>8.54</td></tr>
+          </table>
+        </div>
+        <aside class="win">
+          <span class="lbl">Top mean · candidate 1</span>
+          <strong>9.26<span>/10</span></strong>
+          <p>Winner of the included sample run. The report records the judge spread, the close-race warning, and one-line notes for the other candidates.</p>
+          <p><a href="https://github.com/m7eclaude-dot/Ai-talent-show/blob/main/examples/sample-run/RESULTS.md">Read the full results report ↗</a></p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="install">
+    <div class="w">
+      <div class="sh">
+        <div class="sk">06 / Install</div>
+        <div>
+          <h2>Install the skill. Run <code>/ai-talent-show</code>.</h2>
+          <p class="si">The installer finds OpenCode, Claude Code, or Codex on your machine and places the skill and agent presets in the right folders. Pass a flag to pick clients yourself.</p>
+        </div>
+      </div>
+      <div class="ig">
+        <article class="ic">
+          <h3>Windows · PowerShell</h3>
+          <p>Paste into PowerShell</p>
+          <div class="cb"><code id="ps-command">irm https://m7eclaude-dot.github.io/Ai-talent-show/install.ps1 | iex</code><button class="cp" type="button" data-copy="ps-command">Copy</button></div>
+        </article>
+        <article class="ic">
+          <h3>macOS · Linux</h3>
+          <p>Paste into your terminal</p>
+          <div class="cb"><code id="sh-command">curl -fsSL https://m7eclaude-dot.github.io/Ai-talent-show/install.sh | bash</code><button class="cp" type="button" data-copy="sh-command">Copy</button></div>
+        </article>
+      </div>
+      <div class="flags">
+        <div class="eb mid">Pick specific clients</div>
+        <div class="ts">
+          <table class="cmp flags-t">
+            <tr><th scope="col">Client</th><th scope="col">macOS · Linux</th><th scope="col">Windows · PowerShell</th></tr>
+            <tr><td>All three</td><td><code>… | bash -s -- --all</code></td><td><code>.\install.ps1 -All</code></td></tr>
+            <tr><td>OpenCode only</td><td><code>… | bash -s -- --opencode</code></td><td><code>.\install.ps1 -OpenCode</code></td></tr>
+            <tr><td>Claude Code only</td><td><code>… | bash -s -- --claude</code></td><td><code>.\install.ps1 -Claude</code></td></tr>
+            <tr><td>Codex only</td><td><code>… | bash -s -- --codex</code></td><td><code>.\install.ps1 -Codex</code></td></tr>
+          </table>
+        </div>
+        <p class="in">For the PowerShell flags, save the script first: <code>irm https://m7eclaude-dot.github.io/Ai-talent-show/install.ps1 -OutFile install.ps1</code>, then run it.</p>
+      </div>
+      <p class="in"><strong>Prefer to inspect first?</strong> Read <a href="https://github.com/m7eclaude-dot/Ai-talent-show/blob/main/install.ps1">install.ps1</a> or <a href="https://github.com/m7eclaude-dot/Ai-talent-show/blob/main/install.sh">install.sh</a> before running. The installer only downloads skill files; it does not install extra tools or ask for sign-in. You can set <code>OPENCODE_CONFIG_DIR</code>, <code>CLAUDE_CONFIG_DIR</code>, <code>CODEX_HOME</code>, or <code>AI_TALENT_SHOW_CODEX_SKILLS</code> to change destinations.</p>
+      <div class="after">
+        <div class="eb">After installation</div>
+        <div class="cb"><code id="usage-opencode">/ai-talent-show Build a clean pricing page for a developer tool with three plans.</code><button class="cp" type="button" data-copy="usage-opencode">Copy</button></div>
+        <p class="in">OpenCode and Claude Code use the slash command above. In Codex, run <code>$ai-talent-show Build a clean pricing page for a developer tool with three plans.</code> You can also ask in plain words: "use the ai-talent-show skill on this task".</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="details">
+    <div class="w">
+      <div class="sh">
+        <div class="sk">07 / What to expect</div>
+        <div>
+          <h2>Know the run count before you start.</h2>
+          <p class="si">Ai-talent-show is more thorough than one agent run on purpose. Use it when the extra comparison is worth the extra model work.</p>
+        </div>
+      </div>
+      <div class="dg">
+        <article class="dt"><h3>Typical run cost</h3><p>A standard task uses eight agent runs: five workers and three judges. A design task uses eleven: those eight plus three researchers. A tie-break can add one judge.</p></article>
+        <article class="dt"><h3>Retries &amp; failures</h3><p>A failed worker slot is retried once; malformed judge output gets one format retry. A slot that still fails is recorded so the run can continue.</p></article>
+        <article class="dt"><h3>Run artifacts</h3><p>Each run stores the brief, candidate folders, judge reports, optional research notes, and final results under <code>.ai-talent-show/&lt;run-id&gt;/</code>.</p></article>
+        <article class="dt"><h3>When to skip it</h3><p>Use one agent for trivial lookups, one-answer math, mechanical one-file fixes, or tasks where you already know the exact approach.</p></article>
+      </div>
+      <p class="co">The skill does not guarantee objective scores. Judges can share model blind spots, polished work can be overrated, and small score gaps are not proof of a meaningful quality difference. Review important results yourself.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="faq">
+    <div class="w">
+      <div class="sh">
+        <div class="sk">08 / FAQ</div>
+        <div><h2>Questions before the first run.</h2></div>
+      </div>
+      <div class="faq">
+        <details><summary>Which coding agents does it support?</summary><p>OpenCode, Claude Code, and Codex. The skill and the three agent presets are installed for each client you select. The workflow and outputs are the same in all three.</p></details>
+        <details><summary>Does it need a hosted account or API key?</summary><p>No. Ai-talent-show is a skill and a set of agent presets. It uses the model and provider setup you already have in your coding agent. This repository does not run a hosted judging service.</p></details>
+        <details><summary>Does every task use all eleven agents?</summary><p>No. A standard run uses five workers and three judges. Three researchers are added only for landing-page or design-choice tasks.</p></details>
+        <details><summary>Why does Codex run fewer subagents at once?</summary><p>Codex limits concurrent subagents to three by default. The skill starts the first batch and queues the rest, so all five candidates still run. Raise the limit with <code>[agents] max_concurrent_threads_per_session = 5</code> in <code>~/.codex/config.toml</code>.</p></details>
+        <details><summary>Can I see the losing candidates?</summary><p>Yes. Candidate folders and judge reports stay under the run directory. By default, the skill delivers the winner and does not merge runner-up work.</p></details>
+        <details><summary>Are the scores objective?</summary><p>No. The rubric and evidence rules make comparisons easier to inspect, not perfectly objective. Treat close scores as a reason to review the work, not as scientific precision.</p></details>
+        <details><summary>How do I uninstall?</summary><p>Follow <a href="https://github.com/m7eclaude-dot/Ai-talent-show/blob/main/UNINSTALL.md">UNINSTALL.md</a>. It lists the installed skill, command, and agent files for each client, in PowerShell and bash.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="w cw">
+    <div class="cta">
+      <div>
+        <h2>Make the best attempt earn the win.</h2>
+        <p>Read the skill, check the example run, and tell us what would make Ai-talent-show more useful. If it saves you a rewrite, a GitHub star helps other builders find it.</p>
+      </div>
+      <a class="btn" href="https://github.com/m7eclaude-dot/Ai-talent-show"><span aria-hidden="true">★</span> Star on GitHub ↗</a>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer">
+  <div class="w fi">
+    <span>© 2026 m7eclaude-dot · Ai-talent-show · MIT default license</span>
+    <nav class="fl" aria-label="Footer links">
+      <a href="https://github.com/m7eclaude-dot/Ai-talent-show">GitHub</a>
+      <a href="https://github.com/m7eclaude-dot/Ai-talent-show/blob/main/README.md">Documentation</a>
+      <a href="https://github.com/m7eclaude-dot/Ai-talent-show/blob/main/LICENSES.md">License options</a>
+      <a href="https://github.com/m7eclaude-dot/Ai-talent-show/blob/main/CONTRIBUTING.md">Contribute</a>
+    </nav>
+  </div>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>

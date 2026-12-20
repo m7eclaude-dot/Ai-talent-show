@@ -1,17 +1,18 @@
 ---
-name: arena
+name: ai-talent-show
 description: >
-  Competitive multi-agent arena for complex problems and tasks with many valid
-  solutions. Runs 5 isolated candidate subagents on one shared brief, then 3
-  independent judge subagents score every candidate from 0.00 to 10.00 with two
-  decimals and cited evidence. Highest mean score wins. Adds 3 design-researcher
-  subagents ONLY for landing-page or design-choice tasks to benchmark against a
-  big successful real-world work found online. Use for "arena", "best solution",
-  "solve this 5 ways", "compare approaches", "who did it better", high-stakes
-  builds, designs, copy, architecture choices.
+  Competitive multi-agent talent show for complex problems and tasks with many
+  valid solutions. Works in OpenCode, Claude Code, and Codex. Runs 5 isolated
+  candidate subagents on one shared brief, then 3 independent judge subagents
+  score every candidate from 0.00 to 10.00 with two decimals and cited evidence.
+  Highest mean score wins. Adds 3 design-researcher subagents ONLY for
+  landing-page or design-choice tasks to benchmark against a big successful
+  real-world work found online. Use for "talent show", "best solution", "solve
+  this 5 ways", "compare approaches", "who did it better", high-stakes builds,
+  designs, copy, architecture choices.
 ---
 
-# Arena - OpenCode Talent Show
+# Ai-talent-show
 
 Five candidates build independently. Three judges score blind. Highest decimal
 mean wins.
@@ -24,11 +25,33 @@ mean wins.
 | Judges | 3, independent, no conferring, parallel |
 | Researchers | 3, conditional, paired 1:1 with judges |
 | Score | 0.00-10.00, always two decimals (`4.64/10`) |
-| Work dir | `.arena/<run-id>/` |
+| Work dir | `.ai-talent-show/<run-id>/` |
 
 `REFERENCE_RESEARCH = true` ONLY when the task asks to make a landing page
 (or web page design) OR to choose among designs/layouts/themes/visual
 directions. Otherwise false: skip Phase 2 entirely.
+
+## Client playbook
+
+Use the client you are running in. The workflow, brief, rubric, and outputs are
+identical in all three.
+
+| Client | Start the run | Spawn a subagent |
+|---|---|---|
+| OpenCode | `/ai-talent-show <task>` or the `skill` tool with `id: "ai-talent-show"` | `task` tool, agent `talent-worker`, `talent-judge`, or `talent-researcher` |
+| Claude Code | `/ai-talent-show <task>` or ask Claude to use the `ai-talent-show` skill | subagent / Task tool, `subagent_type` = agent name |
+| Codex | `$ai-talent-show <task>` or pick it in `/skills` | subagent tool with the agent name from `~/.codex/agents/` |
+
+- If a named agent preset is missing, spawn a general subagent and paste the
+  matching contract from the "Worker / Judge / Researcher contract" sections
+  below into its prompt.
+- Send all calls for a phase in one message so they run in parallel.
+- Codex default concurrency is 3 subagents. If the client cannot run 5 at once,
+  start the first batch and queue the rest. Keep all 5 candidates and all 3
+  judges; raise the limit with `[agents] max_concurrent_threads_per_session = 5`
+  in `~/.codex/config.toml` for full parallelism.
+- If the client has no web tool for researchers, set their digest to
+  "web unavailable" and let judges use first principles.
 
 ## When to use / skip
 
@@ -40,8 +63,8 @@ user asked for one specific approach.
 
 ## Phase 0 - Brief and isolation
 
-1. Create run id `YYYYMMDD-HHMMSS-<4 hex>` and dir `.arena/<run-id>/`.
-2. Write `.arena/<run-id>/BRIEF.md`:
+1. Create run id `YYYYMMDD-HHMMSS-<4 hex>` and dir `.ai-talent-show/<run-id>/`.
+2. Write `.ai-talent-show/<run-id>/BRIEF.md`:
    - Original user request verbatim
    - Goal and deliverable
    - Constraints and non-goals
@@ -50,22 +73,22 @@ user asked for one specific approach.
    - `REFERENCE_RESEARCH: true|false` + one-line reason
 3. Isolation:
    - Task edits existing files: give each candidate its own copy or git
-     worktree at `.arena/<run-id>/candidate-{1..5}/`.
+     worktree at `.ai-talent-show/<run-id>/candidate-{1..5}/`.
    - Task creates new artifact(s): each candidate gets `candidate-{1..5}/`.
    - Answer-only task: candidates return answer inline; main agent saves it to
      `candidate-N/ANSWER.md`.
-4. Keep all arena files under `.arena/`. Do not touch user files except final
-   winner delivery.
+4. Keep all run files under `.ai-talent-show/`. Do not touch user files except
+   final winner delivery.
 
 ## Phase 1 - 5 candidate workers (parallel)
 
-Spawn 5 `subagent` calls in one tool block. Agent: `arena-worker` if available,
-else `general` with the worker contract.
+Spawn 5 subagent calls in one message. Agent: `talent-worker` if available,
+else a general subagent with the worker contract below.
 
 Worker prompt template:
 
 ```
-You are candidate <N> of 5 in an arena competition.
+You are candidate <N> of 5 in an Ai-talent-show competition.
 Other candidates solve independently; you never see their work.
 
 BRIEF:
@@ -83,16 +106,16 @@ Return: summary (3-6 bullets), artifact paths, verification commands+result,
 assumptions/limitations (1-3 bullets).
 ```
 
-Wait for all 5. On failure or timeout retry that slot once; still failed ->
+Wait for all 5. On failure or timeout retry that slot once. Still failed:
 write `candidate-N/FAILED.md` and continue.
 
 ## Phase 2 - Design reference research (conditional, parallel 3)
 
 Run ONLY if `REFERENCE_RESEARCH = true`. If false, write
-`.arena/<run-id>/RESEARCH.md` = "Skipped: task is not landing-page/design-choice"
-and go to Phase 3.
+`.ai-talent-show/<run-id>/RESEARCH.md` = "Skipped: task is not
+landing-page/design-choice" and go to Phase 3.
 
-If true: spawn 3 `arena-researcher` subagents in parallel, researcher i paired
+If true: spawn 3 `talent-researcher` subagents in parallel, researcher i paired
 with judge i. Save each digest to `research-<i>.md`:
 
 ```
@@ -108,10 +131,10 @@ Rules: real URLs only, verify pages load, benchmark only (no copying), under
 
 ## Phase 3 - 3 judges (parallel)
 
-Spawn 3 `arena-judge` subagents in parallel (`general` fallback with judge
-contract). Judge i gets:
+Spawn 3 `talent-judge` subagents in parallel (general subagent fallback with
+the judge contract below). Judge i gets:
 
-- `.arena/<run-id>/BRIEF.md`
+- `.ai-talent-show/<run-id>/BRIEF.md`
 - all candidate paths, summaries, verification outputs
 - `research-<i>.md` when Phase 2 ran
 
@@ -162,7 +185,7 @@ Malformed or missing output: retry that judge once with a format reminder.
 2. Per candidate compute mean (2 decimals), median, minimum, spread (max-min).
 3. Winner = highest mean. Tie-break: highest median -> highest min -> one fresh
    blind judge scoring only the tied candidates.
-4. Write `.arena/<run-id>/RESULTS.md`:
+4. Write `.ai-talent-show/<run-id>/RESULTS.md`:
    - Score table sorted desc: rank, candidate, J1, J2, J3, mean, median, min,
      spread
    - Winner and why (which criteria separated it)
