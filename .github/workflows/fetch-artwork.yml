@@ -30,11 +30,28 @@ jobs:
       - name: Optimize images
         run: |
           set -euo pipefail
-          CONVERT="$(command -v magick || command -v convert)"
-          "$CONVERT" .tmp-art/logo.png -resize 512x512 -strip PNG8:assets/logo.png
-          "$CONVERT" .tmp-art/hero.png -resize 1200x -strip -quality 82 assets/hero.jpg
-          "$CONVERT" .tmp-art/judges.png -resize 1100x -strip -quality 82 assets/judges.jpg
-          "$CONVERT" .tmp-art/og.png -resize 1200x -strip -quality 84 og-image.jpg
+          python3 -m pip install --quiet --disable-pip-version-check pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+
+          src = Path('.tmp-art')
+          Path('assets').mkdir(exist_ok=True)
+
+          logo = Image.open(src / 'logo.png').convert('RGB').resize((512, 512), Image.LANCZOS)
+          logo = logo.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+          logo.save('assets/logo.png', optimize=True)
+
+          for name, out, width, quality in [
+              ('hero', 'assets/hero.jpg', 1200, 82),
+              ('judges', 'assets/judges.jpg', 1100, 82),
+              ('og', 'og-image.jpg', 1200, 84),
+          ]:
+              im = Image.open(src / f'{name}.png').convert('RGB')
+              height = round(im.height * width / im.width)
+              im = im.resize((width, height), Image.LANCZOS)
+              im.save(out, quality=quality, optimize=True, progressive=True)
+          PY
           rm -rf .tmp-art
           ls -la assets og-image.jpg
       - name: Commit artwork
