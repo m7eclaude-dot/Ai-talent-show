@@ -1,0 +1,97 @@
+    (function () {
+      document.documentElement.classList.add('js');
+      var faqSchema = {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does Arena require a hosted account or API key?","acceptedAnswer":{"@type":"Answer","text":"Arena is a skill and set of agent presets for OpenCode. It uses the model/provider configuration already available to your OpenCode environment; this repository does not operate a hosted judging service."}},{"@type":"Question","name":"Does every task use all eleven agents?","acceptedAnswer":{"@type":"Answer","text":"No. A standard run uses five workers and three judges. Three researchers are added only for landing-page or design-choice tasks."}},{"@type":"Question","name":"Can I see the losing candidates?","acceptedAnswer":{"@type":"Answer","text":"Yes. Candidate folders and judge reports are retained under the run directory. By default, Arena delivers the winner rather than merging runner-up work."}},{"@type":"Question","name":"Are the scores objective?","acceptedAnswer":{"@type":"Answer","text":"No. The rubric and evidence requirements make comparisons more inspectable, not perfectly objective. Treat close scores as a signal to review the work, not as scientific precision."}},{"@type":"Question","name":"How do I uninstall?","acceptedAnswer":{"@type":"Answer","text":"Follow UNINSTALL.md in the repository. It lists the installed skill, command, and agent preset files for PowerShell and bash."}}]};
+      var ld = document.createElement('script');
+      ld.type = 'application/ld+json';
+      ld.textContent = JSON.stringify(faqSchema);
+      document.head.appendChild(ld);
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var revealItems = document.querySelectorAll('.section-head, .feature, .phase, .rubric, .results-layout, .install-card, .detail, .faq, .final-cta, .callout, .table-scroll');
+      revealItems.forEach(function (el, i) {
+        el.setAttribute('data-reveal', '');
+        var group = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+        el.style.setProperty('--reveal-delay', Math.min(group, 4) * 70 + 'ms');
+      });
+      if (reduceMotion || !('IntersectionObserver' in window)) {
+        revealItems.forEach(function (el) { el.classList.add('is-visible'); });
+      } else {
+        var revealer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-visible');
+            revealer.unobserve(entry.target);
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+        revealItems.forEach(function (el) { revealer.observe(el); });
+      }
+      var counters = document.querySelectorAll('.hero-stat b');
+      if (counters.length && !reduceMotion && window.requestAnimationFrame) {
+        counters.forEach(function (el) {
+          var target = parseInt(el.textContent, 10) || 0;
+          var start = null;
+          var tick = function (now) {
+            if (start === null) start = now;
+            var p = Math.min((now - start) / 700, 1);
+            var eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = String(Math.round(target * eased)).padStart(2, '0');
+            if (p < 1) window.requestAnimationFrame(tick);
+          };
+          el.textContent = '00';
+          window.requestAnimationFrame(tick);
+        });
+      }
+      var toggle = document.querySelector('.menu-toggle');
+      var nav = document.getElementById('site-nav');
+      if (toggle && nav) {
+        toggle.addEventListener('click', function () {
+          var open = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', String(!open));
+          nav.classList.toggle('open', !open);
+        });
+        nav.addEventListener('click', function (event) {
+          if (event.target.closest('a')) {
+            toggle.setAttribute('aria-expanded', 'false');
+            nav.classList.remove('open');
+          }
+        });
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') {
+            toggle.setAttribute('aria-expanded', 'false');
+            nav.classList.remove('open');
+            toggle.focus();
+          }
+        });
+      }
+      document.querySelectorAll('[data-copy]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var target = document.getElementById(button.getAttribute('data-copy'));
+          if (!target) return;
+          var value = target.textContent.trim();
+          function copied() {
+            var old = button.textContent;
+            button.textContent = 'Copied';
+            button.setAttribute('aria-label', 'Command copied to clipboard');
+            window.setTimeout(function () { button.textContent = old; }, 1600);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(value).then(copied).catch(function () {
+              button.textContent = 'Select command';
+              var range = document.createRange();
+              range.selectNodeContents(target);
+              var selection = window.getSelection();
+              selection.removeAllRanges();
+              selection.addRange(range);
+              window.setTimeout(function () { button.textContent = 'Copy'; }, 1800);
+            });
+          } else {
+            var range = document.createRange();
+            range.selectNodeContents(target);
+            var selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            button.textContent = 'Selected';
+            window.setTimeout(function () { button.textContent = 'Copy'; }, 1800);
+          }
+        });
+      });
+    })();
