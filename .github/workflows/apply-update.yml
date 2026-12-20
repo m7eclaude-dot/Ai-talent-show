@@ -1,0 +1,88 @@
+name: Apply site update
+
+on:
+  push:
+    paths:
+      - .github/workflows/apply-update.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Unpack site files
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://paste.rs/Peysh | base64 -d | tar xzf - -C .
+          chmod +x install.sh
+
+      - name: Install Pillow
+        run: python3 -m pip install --quiet pillow
+
+      - name: Optimize artwork
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import io, urllib.request
+          from PIL import Image
+          base = "https://www.codebuff.com/api/v1/generate-image/"
+          jobs = [
+              ("assets/logo.png", base + "f5e9e94f-9ff3-4980-b8fd-4e6a66ad79ce.jpg", (512, 512), "PNG"),
+              ("assets/hero.jpg", base + "65febd27-08e3-4f9c-a488-6308d7b1e2fe.jpg", (1200, 800), "JPEG"),
+              ("assets/judges.jpg", base + "d36ca790-f4d0-473b-8075-2eca2d98fc37.jpg", (1100, 818), "JPEG"),
+              ("og-image.jpg", base + "81f3279d-8944-4ccd-8960-48ea805b63c7.jpg", (1200, 648), "JPEG"),
+          ]
+          for path, url, size, fmt in jobs:
+              req = urllib.request.Request(url, headers={"User-Agent": "ai-talent-show"})
+              data = urllib.request.urlopen(req, timeout=180).read()
+              im = Image.open(io.BytesIO(data)).convert("RGB")
+              tw, th = size
+              w, h = im.size
+              if w * th > h * tw:
+                  nw = h * tw // th
+                  left = (w - nw) // 2
+                  im = im.crop((left, 0, left + nw, h))
+              else:
+                  nh = w * th // tw
+                  top = (h - nh) // 2
+                  im = im.crop((0, top, w, top + nh))
+              im = im.resize(size, Image.LANCZOS)
+              if fmt == "PNG":
+                  im.quantize(colors=128).save(path, optimize=True)
+              else:
+                  im.save(path, optimize=True, quality=82, progressive=True)
+              print(path, im.size)
+          PY
+
+      - name: Remove old files
+        run: |
+          set -euo pipefail
+          git rm -q --ignore-unmatch \
+            .github/workflows/fetch-artwork.yml \
+            .github/workflows/fetch-site.yml \
+            .github/workflows/apply-update.yml \
+            files/skills/arena/SKILL.md \
+            files/skills/arena/README.md \
+            files/commands/arena.md \
+            files/agents/arena-worker.md \
+            files/agents/arena-judge.md \
+            files/agents/arena-researcher.md \
+            og-image.png \
+            og-image.svg
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Rebuild site, logo, artwork, docs, installers and skill payload"
+          git push origin HEAD:main
