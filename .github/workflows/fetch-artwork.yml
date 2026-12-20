@@ -1,0 +1,49 @@
+name: Fetch artwork
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/fetch-artwork.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  artwork:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download source images
+        run: |
+          set -euo pipefail
+          mkdir -p assets .tmp-art
+          curl -fsSL -o .tmp-art/logo.png "https://www.codebuff.com/api/v1/generate-image/c751b7e6-920a-4226-bcda-f5e9f6f1c4f8.jpg"
+          curl -fsSL -o .tmp-art/hero.png "https://www.codebuff.com/api/v1/generate-image/4eea5c01-7d5e-453f-8aab-07c397cf9d5f.jpg"
+          curl -fsSL -o .tmp-art/judges.png "https://www.codebuff.com/api/v1/generate-image/35450543-6a7b-45ed-a59c-eb4d5b04b5d5.jpg"
+          curl -fsSL -o .tmp-art/og.png "https://www.codebuff.com/api/v1/generate-image/739fdd3b-e878-4231-a4e7-35193fd0f9d4.jpg"
+          ls -la .tmp-art
+      - name: Optimize images
+        run: |
+          set -euo pipefail
+          CONVERT="$(command -v magick || command -v convert)"
+          "$CONVERT" .tmp-art/logo.png -resize 512x512 -strip PNG8:assets/logo.png
+          "$CONVERT" .tmp-art/hero.png -resize 1200x -strip -quality 82 assets/hero.jpg
+          "$CONVERT" .tmp-art/judges.png -resize 1100x -strip -quality 82 assets/judges.jpg
+          "$CONVERT" .tmp-art/og.png -resize 1200x -strip -quality 84 og-image.jpg
+          rm -rf .tmp-art
+          ls -la assets og-image.jpg
+      - name: Commit artwork
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/logo.png assets/hero.jpg assets/judges.jpg og-image.jpg
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Add generated logo and artwork"
+          git pull --rebase origin main
+          git push origin main
