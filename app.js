@@ -32,6 +32,15 @@
           + '<a href="https://x.com/intent/post?text=Arena%3A%205%20isolated%20agents%20build%2C%203%20judges%20score%20with%20evidence%2C%201%20winner%20ships.%20An%20OpenCode%20skill.&amp;url=https%3A%2F%2Fm7eclaude-dot.github.io%2Fopencode-talent-show%2F" target="_blank" rel="noopener noreferrer">Share on X ↗</a>'
           + '</nav></div>';
       }
+      var cmds = {
+        'hero-sh-command': ['curl', '-fsSL', 'https://m7eclaude-dot.github.io/opencode-talent-show/install.sh', '|', 'bash'].join(' '),
+        'sh-command': ['curl', '-fsSL', 'https://m7eclaude-dot.github.io/opencode-talent-show/install.sh', '|', 'bash'].join(' '),
+        'ps-command': ['irm', 'https://m7eclaude-dot.github.io/opencode-talent-show/install.ps1', '|', 'iex'].join(' ')
+      };
+      Object.keys(cmds).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = cmds[id];
+      });
       var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var revealItems = document.querySelectorAll('.section-head, .feature, .phase, .rubric, .results-layout, .install-card, .detail, .faq, .final-cta, .callout, .table-scroll');
       revealItems.forEach(function (el, i) {
