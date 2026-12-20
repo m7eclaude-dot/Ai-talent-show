@@ -14,10 +14,16 @@
   <meta property="og:title" content="Arena — Five builds. Three judges. One winner.">
   <meta property="og:description" content="A competitive multi-agent workflow for OpenCode. One brief, five independent builds, three evidence-based judges.">
   <meta property="og:image" content="https://m7eclaude-dot.github.io/opencode-talent-show/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arena: five candidates build, three judges score, one wins.">
+  <meta property="og:locale" content="en_US">
+  <meta name="author" content="m7eclaude-dot">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Arena — Five builds. Three judges. One winner.">
-  <meta name="twitter:description" content="A competitive multi-agent workflow for OpenCode.">
+  <meta name="twitter:description" content="An OpenCode skill: five isolated agents build, three judges score with evidence, the best result ships.">
   <meta name="twitter:image" content="https://m7eclaude-dot.github.io/opencode-talent-show/og-image.png">
+  <meta name="twitter:image:alt" content="Arena: five candidates build, three judges score, one wins.">
   <script type="application/ld+json">
   {
     "@context":"https://schema.org",
@@ -26,10 +32,26 @@
     "alternateName":"OpenCode Talent Show",
     "description":"An OpenCode skill that runs five isolated candidate agents and three independent judges, then delivers the highest-scoring result.",
     "url":"https://m7eclaude-dot.github.io/opencode-talent-show/",
+    "image":"https://m7eclaude-dot.github.io/opencode-talent-show/og-image.png",
     "codeRepository":"https://github.com/m7eclaude-dot/opencode-talent-show",
+    "author":{"@type":"Person","name":"m7eclaude-dot","url":"https://github.com/m7eclaude-dot"},
+    "keywords":"OpenCode, OpenCode skill, multi-agent, AI agents, LLM judge, agent evaluation, best-of-n, AI coding agent, slash command",
     "programmingLanguage":["Markdown","HTML","JavaScript","PowerShell","Bash"],
     "license":"https://opensource.org/licenses/MIT",
     "version":"1.0.0"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"FAQPage",
+    "mainEntity":[
+      {"@type":"Question","name":"Does Arena require a hosted account or API key?","acceptedAnswer":{"@type":"Answer","text":"Arena is a skill and set of agent presets for OpenCode. It uses the model/provider configuration already available to your OpenCode environment; this repository does not operate a hosted judging service."}},
+      {"@type":"Question","name":"Does every task use all eleven agents?","acceptedAnswer":{"@type":"Answer","text":"No. A standard run uses five workers and three judges. Three researchers are added only for landing-page or design-choice tasks."}},
+      {"@type":"Question","name":"Can I see the losing candidates?","acceptedAnswer":{"@type":"Answer","text":"Yes. Candidate folders and judge reports are retained under the run directory. By default, Arena delivers the winner rather than merging runner-up work."}},
+      {"@type":"Question","name":"Are the scores objective?","acceptedAnswer":{"@type":"Answer","text":"No. The rubric and evidence requirements make comparisons more inspectable, not perfectly objective. Treat close scores as a signal to review the work, not as scientific precision."}},
+      {"@type":"Question","name":"How do I uninstall?","acceptedAnswer":{"@type":"Answer","text":"Follow UNINSTALL.md in the repository. It lists the installed skill, command, and agent preset files for PowerShell and bash."}}
+    ]
   }
   </script>
   <style>
@@ -160,6 +182,20 @@
     .footer-inner{display:flex;justify-content:space-between;flex-wrap:wrap;gap:18px}
     .footer-links{display:flex;flex-wrap:wrap;gap:16px}
     .footer-links a{color:var(--muted)}
+    .hero-install{max-width:600px;margin:26px 0 0}
+    .hero-install .codebox{min-height:0;padding:14px 70px 14px 14px}
+    .hero-install .alt{margin:8px 0 0;color:var(--faint);font:.64rem/1.6 var(--mono)}
+    .hero-install .alt a{color:var(--muted)}
+    .hero .actions{margin:22px 0 22px}
+    .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .compare{width:100%;min-width:560px;border-collapse:collapse;background:var(--bg-soft);border:1px solid var(--line)}
+    .compare th,.compare td{padding:14px 18px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+    .compare th{color:var(--faint);font:.62rem var(--mono);letter-spacing:.1em;text-transform:uppercase}
+    .compare th:last-child{color:var(--lime)}
+    .compare td{color:var(--muted);font-size:.88rem}
+    .compare td:first-child{color:var(--ink);font-weight:700}
+    .compare td:last-child{color:var(--ink)}
+    .compare .tradeoff td:last-child{color:var(--orange)}
     @media(max-width:900px){
       .hero{grid-template-columns:1fr;gap:38px;padding-top:64px}.terminal{max-width:680px}
       .section-head{grid-template-columns:1fr;gap:16px}.flow{grid-template-columns:repeat(2,1fr)}
@@ -176,6 +212,8 @@
       .flow{grid-template-columns:1fr 1fr}.phase{padding:18px 14px}.phase h3{margin-top:18px}
       .final-cta{align-items:flex-start;flex-direction:column;padding:26px}
       .result-table th,.result-table td{padding:10px 8px;font-size:.65rem}
+      .compare{min-width:0}.compare th,.compare td{padding:12px 10px}.compare td{font-size:.8rem}.compare th{font-size:.56rem}
+      .rubric th,.rubric td{padding:12px 10px}.rubric td{font-size:.8rem}
     }
     @media(max-width:400px){.flow{grid-template-columns:1fr}.hero-stats{grid-template-columns:1fr 1fr}.hero-stat:last-child{grid-column:span 2}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
@@ -203,9 +241,13 @@
         <div class="eyebrow">A competitive workflow for OpenCode</div>
         <h1>Don't ask once.<br>Run an <em>arena.</em></h1>
         <p class="hero-copy">Give one brief to <strong>five independent candidate agents</strong>. Let <strong>three separate judges</strong> inspect the work, score it with evidence, and choose the strongest result.</p>
+        <div class="hero-install">
+          <div class="codebox"><code id="hero-sh-command">curl -fsSL https://m7eclaude-dot.github.io/opencode-talent-show/install.sh | bash</code><button class="copy" type="button" data-copy="hero-sh-command">Copy</button></div>
+          <p class="alt">macOS / Linux. On Windows? <a href="#install">Use the PowerShell command</a>. Then run <code>/arena</code> in OpenCode.</p>
+        </div>
         <div class="actions">
-          <a class="button" href="#install">Get started <span aria-hidden="true">↗</span></a>
-          <a class="button secondary" href="https://github.com/m7eclaude-dot/opencode-talent-show">Explore the source</a>
+          <a class="button" href="#example">See a real scorecard <span aria-hidden="true">↓</span></a>
+          <a class="button secondary" href="https://github.com/m7eclaude-dot/opencode-talent-show"><span aria-hidden="true">★</span> Star on GitHub</a>
         </div>
         <p class="microcopy">Built for <a href="https://opencode.ai/">OpenCode</a> · One command: <code>/arena</code> · No hosted service required</p>
         <div class="hero-stats" aria-label="Arena at a glance">
@@ -215,8 +257,8 @@
         </div>
       </div>
       <div class="terminal" aria-label="Example scorecard">
-        <div class="terminal-top"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>arena / results.md</span><span>run · 7c31</span></div>
-        <div class="terminal-prompt">$ /arena <span>Build a pricing page for a CLI tool.</span></div>
+        <div class="terminal-top"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>arena / results.md</span><span>sample run · 7c31</span></div>
+        <div class="terminal-prompt">$ /arena <span>Remake the Arena landing page.</span></div>
         <div class="score-head"><span>Rank / candidate</span><span>Mean score</span></div>
         <div class="score-row winner"><span class="rank">01</span><div><span class="score-name">candidate-1</span><div class="bar"><i style="width:92.6%"></i></div></div><span class="score-value">9.26</span></div>
         <div class="score-row"><span class="rank">02</span><div><span class="score-name">candidate-2</span><div class="bar"><i style="width:92.3%"></i></div></div><span class="score-value">9.23</span></div>
@@ -237,6 +279,19 @@
           <article class="feature"><span class="number">01 — ISOLATE</span><h3>Independent attempts</h3><p>Each worker gets the same acceptance checklist and its own output path. Candidates do not see each other's work.</p></article>
           <article class="feature"><span class="number">02 — VERIFY</span><h3>Evidence-based judging</h3><p>Three judges inspect candidates, check claims, and give two-decimal scores with concrete evidence.</p></article>
           <article class="feature"><span class="number">03 — DELIVER</span><h3>A clear winner</h3><p>Scores are averaged, close races are flagged, and the strongest candidate is delivered with a results report.</p></article>
+        </div>
+        <div class="eyebrow" style="margin:48px 0 16px">One agent vs Arena</div>
+        <div class="table-scroll">
+          <table class="compare">
+            <thead><tr><th scope="col">&nbsp;</th><th scope="col">Ask one agent</th><th scope="col">Run Arena</th></tr></thead>
+            <tbody>
+              <tr><td>Attempts</td><td>One. Take it or retry.</td><td>Five, built in isolation from the same brief.</td></tr>
+              <tr><td>Who checks it</td><td>Usually the agent that wrote it.</td><td>Three separate judges who must back scores with evidence.</td></tr>
+              <tr><td>Scoring</td><td>None, or a gut call.</td><td>Weighted rubric, 0.00 to 10.00, with close races flagged.</td></tr>
+              <tr><td>Paper trail</td><td>Chat history.</td><td>Brief, every candidate, judge reports, and <code>RESULTS.md</code> saved in <code>.arena/</code>.</td></tr>
+              <tr class="tradeoff"><td>Cost</td><td>1 agent run.</td><td>8 runs (11 for design tasks). More thorough, so use it when the task is worth it.</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -357,8 +412,8 @@
 
     <section class="wrap" style="padding:24px 0 72px">
       <div class="final-cta">
-        <div><h2>Make the best attempt earn the win.</h2><p>Explore the code, inspect the example run, and tell us what would make Arena more useful.</p></div>
-        <a class="button" href="https://github.com/m7eclaude-dot/opencode-talent-show">Open the repository ↗</a>
+        <div><h2>Make the best attempt earn the win.</h2><p>Explore the code, inspect the example run, and tell us what would make Arena more useful. If it saves you a rewrite, a GitHub star helps other OpenCode users find it.</p></div>
+        <a class="button" href="https://github.com/m7eclaude-dot/opencode-talent-show"><span aria-hidden="true">★</span> Star on GitHub ↗</a>
       </div>
     </section>
   </main>
@@ -371,6 +426,7 @@
         <a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/README.md">Documentation</a>
         <a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/LICENSES.md">License options</a>
         <a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/CONTRIBUTING.md">Contribute</a>
+        <a href="https://x.com/intent/post?text=Arena%3A%205%20isolated%20agents%20build%2C%203%20judges%20score%20with%20evidence%2C%201%20winner%20ships.%20An%20OpenCode%20skill.&amp;url=https%3A%2F%2Fm7eclaude-dot.github.io%2Fopencode-talent-show%2F" target="_blank" rel="noopener noreferrer">Share on X ↗</a>
       </nav>
     </div>
   </footer>

@@ -11,8 +11,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Contribution and security reporting guidance.
 - Explicit choose-one license policy and canonical references for the alternative license texts.
 
+- Landing page: copy-ready install command in the hero, a one-agent-vs-Arena comparison table, richer social-share metadata, and FAQ structured data for search results.
+- README: preview banner, a "See it work" section with a real scorecard, and a comparison table.
+
 ### Changed
 
+- Landing page hero scorecard now shows the task the sample run actually ran, labeled as a sample run.
 - Reworked the README around the user journey: understand, install, run, inspect, and contribute.
 - Clarified that MIT is the default license and the alternatives are not cumulative.
 

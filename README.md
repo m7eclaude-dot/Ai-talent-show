@@ -11,13 +11,43 @@
 [![CI](https://github.com/m7eclaude-dot/opencode-talent-show/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/m7eclaude-dot/opencode-talent-show/actions/workflows/validate.yml)
 [![GitHub stars](https://img.shields.io/github/stars/m7eclaude-dot/opencode-talent-show?style=flat-square)](https://github.com/m7eclaude-dot/opencode-talent-show/stargazers)
 
-[Website](https://m7eclaude-dot.github.io/opencode-talent-show/) · [How it works](#how-it-works) · [Install](#install) · [License choices](LICENSES.md)
+[Website](https://m7eclaude-dot.github.io/opencode-talent-show/) · [See it work](#see-it-work) · [Install](#install) · [How it works](#how-it-works) · [License choices](LICENSES.md)
+
+<a href="https://m7eclaude-dot.github.io/opencode-talent-show/"><img src="og-image.png" alt="Arena: five candidates build, three judges score, one wins." width="720"></a>
 
 </div>
 
 Arena is a competitive multi-agent skill for [OpenCode](https://opencode.ai). Give one task to **five isolated candidate workers**. Then have **three independent judges** inspect the work, verify claims, and score every candidate from **0.00 to 10.00**. The highest mean wins.
 
+> **Why bother?** One agent run is one roll of the dice, graded by the agent that made it. Arena gives you five attempts, graded by three other agents who have to show evidence.
+
 It is built for complex tasks with several valid solutions: implementation, design, architecture, writing, and open-ended problem solving. It is not intended for trivial lookups or one-answer tasks.
+
+## See it work
+
+This is a real scorecard from the [included sample run](examples/sample-run/RESULTS.md), where Arena was asked to remake its own landing page:
+
+| Rank | Candidate | Mean score |
+|---:|---|---:|
+| 1 | **candidate-1** | **9.26** |
+| 2 | candidate-2 | 9.23 |
+| 3 | candidate-5 | 9.16 |
+| 4 | candidate-3 | 9.11 |
+| 5 | candidate-4 | 8.54 |
+
+The top two were only 0.03 apart, so Arena flagged it as a close race. The report also records each judge's scores, the spread, and why the winner won. The result is something you can audit, not just a verdict.
+
+### One agent vs Arena
+
+| | Ask one agent | Run Arena |
+|---|---|---|
+| Attempts | One | Five, isolated from each other |
+| Who checks it | Usually the agent that wrote it | Three independent judges, evidence required |
+| Scoring | None, or a gut call | Weighted rubric, 0.00 to 10.00 |
+| Paper trail | Chat history | Brief, candidates, judge reports, `RESULTS.md` |
+| Cost | 1 agent run | 8 runs (11 for design tasks) |
+
+More thorough costs more. Use Arena when the task is worth five attempts.
 
 ## Install
 
@@ -131,6 +161,10 @@ Skip it for trivial lookups, single-answer math, mechanical one-file fixes, or w
 ## Contributing & security
 
 Bug reports, improvements, and documentation fixes are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and follow [SECURITY.md](SECURITY.md) for vulnerability reports.
+
+## Support the project
+
+If Arena saves you a rewrite, a ⭐ on this repo helps other OpenCode users find it. Ran it on something interesting? Open an issue or discussion and share what the judges picked.
 
 ## License
 
