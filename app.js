@@ -21,6 +21,17 @@
             }).join('')
           + '<div class="terminal-foot"><span>3 judges · weighted mean</span><span style="color:var(--lime)">✓ winner selected</span></div>';
       }
+      var footer = document.getElementById('site-footer');
+      if (footer) {
+        footer.innerHTML = '<div class="wrap footer-inner"><span>© 2026 m7eclaude-dot · Arena · MIT default license</span>'
+          + '<nav class="footer-links" aria-label="Footer links">'
+          + '<a href="https://github.com/m7eclaude-dot/opencode-talent-show">GitHub</a>'
+          + '<a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/README.md">Documentation</a>'
+          + '<a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/LICENSES.md">License options</a>'
+          + '<a href="https://github.com/m7eclaude-dot/opencode-talent-show/blob/main/CONTRIBUTING.md">Contribute</a>'
+          + '<a href="https://x.com/intent/post?text=Arena%3A%205%20isolated%20agents%20build%2C%203%20judges%20score%20with%20evidence%2C%201%20winner%20ships.%20An%20OpenCode%20skill.&amp;url=https%3A%2F%2Fm7eclaude-dot.github.io%2Fopencode-talent-show%2F" target="_blank" rel="noopener noreferrer">Share on X ↗</a>'
+          + '</nav></div>';
+      }
       var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var revealItems = document.querySelectorAll('.section-head, .feature, .phase, .rubric, .results-layout, .install-card, .detail, .faq, .final-cta, .callout, .table-scroll');
       revealItems.forEach(function (el, i) {
