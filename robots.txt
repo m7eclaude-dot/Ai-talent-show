@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://m7eclaude-dot.github.io/opencode-talent-show/sitemap.xml
+Sitemap: https://m7eclaude-dot.github.io/Ai-talent-show/sitemap.xml
