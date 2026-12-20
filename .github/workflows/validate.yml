@@ -18,19 +18,49 @@ jobs:
       - name: Check shell installer syntax
         run: bash -n install.sh
 
-      - name: Check required installer payloads
+      - name: Check required installer payloads and presets
         shell: bash
         run: |
           set -euo pipefail
           for path in \
-            files/skills/arena/SKILL.md \
-            files/skills/arena/README.md \
-            files/commands/arena.md \
-            files/agents/arena-worker.md \
-            files/agents/arena-judge.md \
-            files/agents/arena-researcher.md; do
+            files/skills/ai-talent-show/SKILL.md \
+            files/skills/ai-talent-show/README.md \
+            files/commands/ai-talent-show.md \
+            files/agents/talent-worker.md \
+            files/agents/talent-judge.md \
+            files/agents/talent-researcher.md \
+            files/codex/agents/talent-worker.toml \
+            files/codex/agents/talent-judge.toml \
+            files/codex/agents/talent-researcher.toml; do
             test -s "$path"
           done
+
+      - name: Check client presets parse
+        run: |
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+
+          for path in sorted(Path("files/codex/agents").glob("*.toml")):
+              data = tomllib.loads(path.read_text(encoding="utf-8"))
+              for key in ("name", "description", "developer_instructions"):
+                  assert data.get(key), f"{path} needs {key}"
+              assert data["name"] == path.stem, f"{path} name must match file name"
+
+          for path in sorted(Path("files/agents").glob("*.md")):
+              text = path.read_text(encoding="utf-8")
+              assert text.startswith("---\n"), f"{path} needs frontmatter"
+              front = text.split("---", 2)[1]
+              assert "name:" in front and "description:" in front, f"{path} needs name and description"
+              assert f"name: {path.stem}" in front, f"{path} name must match file name"
+
+          skill = Path("files/skills/ai-talent-show/SKILL.md").read_text(encoding="utf-8")
+          assert skill.startswith("---\n"), "SKILL.md needs frontmatter"
+          assert "name: ai-talent-show" in skill, "SKILL.md needs name: ai-talent-show"
+          for needle in ("5 candidate", "3 judge", ".ai-talent-show/", "talent-worker", "talent-judge", "talent-researcher"):
+              assert needle in skill, f"SKILL.md missing {needle}"
+          print("Preset checks passed.")
+          PY
 
       - name: Check landing page shell and metadata
         run: |
@@ -59,6 +89,15 @@ jobs:
           assert parser.title.strip(), "index.html needs a non-empty title"
           assert "name=\"description\"" in html, "missing description metadata"
           assert "id=\"install\"" in html, "missing install section"
+          assert "opencode-talent-show" not in html, "index.html still points at the old repo name"
           assert html.rstrip().lower().endswith("</html>"), "missing closing html tag"
           print("Landing page checks passed.")
           PY
+
+      - name: Check site assets exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          for path in assets/logo.png assets/hero.jpg assets/judges.jpg og-image.jpg; do
+            test -s "$path"
+          done
