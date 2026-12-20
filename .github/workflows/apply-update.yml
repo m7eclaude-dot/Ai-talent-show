@@ -23,6 +23,7 @@ jobs:
           set -euo pipefail
           curl -fsSL --retry 3 https://paste.rs/Peysh | base64 -d | tar xzf - -C .
           chmod +x install.sh
+          git checkout HEAD -- .github/workflows/validate.yml
 
       - name: Install Pillow
         run: python3 -m pip install --quiet pillow
@@ -62,13 +63,10 @@ jobs:
               print(path, im.size)
           PY
 
-      - name: Remove old files
+      - name: Remove old payload files
         run: |
           set -euo pipefail
           git rm -q --ignore-unmatch \
-            .github/workflows/fetch-artwork.yml \
-            .github/workflows/fetch-site.yml \
-            .github/workflows/apply-update.yml \
             files/skills/arena/SKILL.md \
             files/skills/arena/README.md \
             files/commands/arena.md \
